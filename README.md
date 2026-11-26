@@ -1,0 +1,37 @@
+# Armando Hermes Skills
+
+Coleção de skills para o Hermes Agent, organizadas em quatro categorias por função
+dentro do fluxo de trabalho.
+
+## Categorias e skills
+
+### comportamento — como o agente pensa e age
+- **karpathy-rules** — código simples, diffs pequenos e revisáveis; sem abstração prematura.
+- **superpowers** — brainstorm → plano → TDD → execução paralela → review.
+
+### custo — economia de tokens e de contexto
+- **caveman** — respostas telegráficas, zero filler, precisão técnica intacta.
+- **defuddle** — extração de páginas web em Markdown limpo, sem ruído de layout.
+
+### alcance — ir além do shell local
+- **agent-reach** — APIs, contas conectadas e ferramentas sob demanda, com consentimento.
+- **browser-use** — navegador real para páginas com JS, login e múltiplos cliques.
+
+### entrega — qualidade do que sai
+- **addy-osmani-skills** — performance medida, acessibilidade real e gates de review.
+- **awesome-design-md** — catálogo de sistemas de design em Markdown (tokens e componentes).
+- **marketing-skills** — posicionamento, proposta de valor, prova e CTA por canal.
+
+## Estrutura
+
+```
+<categoria>/<nome-da-skill>/SKILL.md
+```
+
+Cada `SKILL.md` tem frontmatter YAML com `name` e `description`, seguido das
+regras e checklists da skill.
+
+## Uso
+
+Copie a pasta da skill desejada para `~/.hermes/skills/` e ela passa a ser
+carregada pelo agente.
