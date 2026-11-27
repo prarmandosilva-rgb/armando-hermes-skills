@@ -31,6 +31,20 @@ dentro do fluxo de trabalho.
 Cada `SKILL.md` tem frontmatter YAML com `name` e `description`, seguido das
 regras e checklists da skill.
 
+## Fontes upstream
+
+Conteúdo derivado dos repositórios oficiais, consultado sob demanda:
+
+- karpathy-rules — `whitesmell/karpathy-skills`
+- superpowers — `obra/superpowers` (fluxos `systematic-debugging` e `requesting-code-review`)
+- caveman — `JuliusBrussee/caveman`
+- defuddle — `joeseesun/defuddle-skill`
+- agent-reach — `Panniantong/Agent-Reach`
+- addy-osmani-skills — `addyosmani/agent-skills`
+- awesome-design-md — `bergside/awesome-design-skills`
+- marketing-skills — `coreyhaines31/marketingskills`
+- browser-use — skill local (referências `browser-use/browser-use` e Playwright)
+
 ## Uso
 
 Copie a pasta da skill desejada para `~/.hermes/skills/` e ela passa a ser

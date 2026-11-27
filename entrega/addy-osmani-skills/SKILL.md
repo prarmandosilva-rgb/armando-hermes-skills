@@ -1,35 +1,51 @@
 ---
 name: addy-osmani-skills
-description: Use when shipping web UI. Performance, quality, review gates.
+description: Use when shipping web UI. Perf, quality, review gates.
+license: MIT
 ---
 
 # Addy Osmani Skills
 
-Práticas de engenharia front-end e entrega de produto: performance medida,
-acessibilidade real, revisão rigorosa e dívida controlada.
+**Fonte oficial:** https://github.com/addyosmani/agent-skills
+(26 skills de engenharia de produção para agentes de código.)
+Consultar sob demanda: `https://raw.githubusercontent.com/addyosmani/agent-skills/main/skills/<nome>/SKILL.md`
 
-## Gates de entrega
+## Gates de entrega (regras locais)
 
-1. **Performance** — medir Core Web Vitals (LCP, INP, CLS) em build de produção,
-   com rede e CPU limitadas. Sem medição, sem aprovação.
-2. **Acessibilidade** — navegação por teclado, foco visível, `aria` correto,
-   contraste AA. Testar com leitor de tela, não só com lint.
-3. **Tamanho de bundle** — revisar o que entrou; JS novo precisa pagar o custo.
-4. **Estados** — vazio, carregando, erro e sucesso cobertos em toda tela de dados.
-5. **Review** — diff pequeno, nome claro, sem código morto, testes junto.
-6. **Regressão** — quem mexe, prova: teste ou evidência visual antes/depois.
+1. **Performance** — medir Core Web Vitals em build de produção, rede e CPU limitadas.
+2. **Acessibilidade** — teclado, foco visível, `aria` correto, contraste AA; testar
+   com leitor de tela, não só lint.
+3. **Bundle** — revisar o que entrou; JS novo precisa pagar o custo.
+4. **Estados** — vazio, carregando, erro, sucesso em toda tela de dados.
+5. **Review** — diff pequeno, sem código morto, teste junto.
+6. **Rollback** — definido antes do deploy.
 
-## Regras
+## Mapa de sub-skills
 
-- Otimização sem baseline é chute.
-- Carregamento perceptível > spinner infinito: skeletons e feedback imediato.
-- Não esconder complexidade no cliente; mover trabalho para o servidor quando der.
-- Rollback definido antes do deploy.
+- **Planejar:** `idea-refine`, `interview-me`, `planning-and-task-breakdown`,
+  `spec-driven-development`, `constraint-driven-development`, `context-engineering`
+- **Escrever:** `incremental-implementation`, `source-driven-development`,
+  `doubt-driven-development`, `api-and-interface-design`, `frontend-ui-engineering`
+- **Verificar:** `test-driven-development`, `debugging-and-error-recovery`,
+  `browser-testing-with-devtools`, `code-review-and-quality`,
+  `accessibility-engineering`, `performance-optimization`, `security-and-hardening`
+- **Entregar:** `ci-cd-and-automation`, `git-workflow-and-versioning`,
+  `shipping-and-launch`, `observability-and-instrumentation`,
+  `documentation-and-adrs`, `deprecation-and-migration`, `code-simplification`,
+  `using-agent-skills`
 
-## Checklist final
+Todos: accessibility-engineering, api-and-interface-design, browser-testing-with-devtools,
+ci-cd-and-automation, code-review-and-quality, code-simplification,
+constraint-driven-development, context-engineering, debugging-and-error-recovery,
+deprecation-and-migration, documentation-and-adrs, doubt-driven-development,
+frontend-ui-engineering, git-workflow-and-versioning, idea-refine,
+incremental-implementation, interview-me, observability-and-instrumentation,
+performance-optimization, planning-and-task-breakdown, security-and-hardening,
+shipping-and-launch, source-driven-development, spec-driven-development,
+test-driven-development, using-agent-skills
 
-- [ ] Vitals medidos e registrados
-- [ ] Teclado + leitor de tela OK
-- [ ] Estados de erro visíveis e úteis
-- [ ] Diff revisado por outra pessoa/agente
-- [ ] Plano de rollback escrito
+## Consulta sob demanda
+
+```bash
+curl -s https://raw.githubusercontent.com/addyosmani/agent-skills/main/skills/performance-optimization/SKILL.md
+```
