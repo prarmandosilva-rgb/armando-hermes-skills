@@ -13,6 +13,48 @@ Sem repositório upstream próprio: é skill local, base do navegador do Hermes
 - https://github.com/browser-use/browser-use
 - https://playwright.dev/python/docs/intro
 
+## Instalação na VPS (Playwright + Chromium)
+
+Venv dedicado — **nunca** instalar no `.venv` do projeto hospedado: as deps do
+Playwright entram no runtime de produção.
+
+```bash
+/usr/bin/python3.12 -m venv ~/.hermes/browser-venv
+~/.hermes/browser-venv/bin/pip install playwright
+~/.hermes/browser-venv/bin/playwright install --with-deps chromium
+```
+
+Pitfalls que custam tempo:
+
+- `--with-deps` chama apt e passa fácil dos 600 s do foreground — disparar com
+  `background=true, notify_on_complete=true` e seguir a vida.
+- O pacote completo custa ~880 MB (chromium 414 M + headless-shell 282 M +
+  ffmpeg + venv 181 M), ~3 pontos de `df` — medir disco antes, porque o projeto
+  trava build em 90%.
+- Uso headless só precisa de `chromium_headless_shell`; apagar
+  `~/.cache/ms-playwright/chromium-*` devolve ~414 MB sem quebrar nada.
+- Medir `free -h` antes: 300–500 Mi por instância e VPS pequena costuma ter ~2 Gi
+  disponíveis — **uma instância por vez**, nunca em paralelo com `docker build`.
+- Sempre `browser.close()`; processo órfão segura RAM até reiniciar.
+
+Caminhos: `/home/armando/.hermes/browser-venv/bin/{python,playwright}`,
+browsers em `~/.cache/ms-playwright/`. O `browser_exec` do Hermes pode estar
+`--skip-browser`; nesse caso use o venv.
+
+```python
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b = p.chromium.launch(headless=True, args=["--no-sandbox"])
+    pg = b.new_page()
+    r = pg.goto("https://exemplo.com", wait_until="load", timeout=30000)
+    print(r.status, pg.title())
+    b.close()
+```
+
+Smoke test: `https://example.com` → 200, título "Example Domain". Não espere
+`h1` genérico para validar — a página de exemplo muda de markup; validar por
+`status` + `title` + presença de texto no body.
+
 ## Ciclo
 
 1. Abrir a URL e aguardar a rede ociosa.
