@@ -1,60 +1,64 @@
 ---
 name: agent-reach
-description: Use when reading social platforms. Read-only channel map.
+description: Use when reading social platforms. Read-only channel map + CLI.
 license: MIT
 ---
 
 # Agent Reach
 
-**Fonte oficial:** https://github.com/Panniantong/Agent-Reach
-Skill upstream: `agent_reach/skill/SKILL.md` —
-https://raw.githubusercontent.com/Panniantong/Agent-Reach/main/agent_reach/skill/SKILL.md
-Instalação: https://raw.githubusercontent.com/Panniantong/Agent-Reach/main/docs/install.md
-(nunca instalar o pacote `agent-reach` do PyPI — não é o projeto).
+**Instalado na VPS em 28/11/2026** via `uv tool` (ambiente isolado próprio —
+nunca no `.venv` do LabMaker):
 
-Um comando lê todos os canais: `agent-reach`. **Só leitura**: nunca posta, comenta,
-curte ou manda DM; nunca faz login pelo usuário nem pede senha.
+- comando: `/home/armando/.local/bin/agent-reach` (v1.6.1)
+- ambiente do tool: `~/.local/share/uv/tools/agent-reach/`
+- dados/config/logins: `~/.agent-reach/`
+- skill upstream completa: `~/.agents/skills/agent-reach/SKILL.md`
+  (é ela que `agent-reach update` atualiza; este arquivo é o mapa de operação)
+- fonte: https://github.com/Panniantong/Agent-Reach
+
+**Só leitura.** Nunca posta, comenta, curte ou manda DM; nunca faz login pelo
+usuário nem pede senha. Canais default ativos e testados: `github`, `youtube`,
+`bilibili`, `v2ex`, `web`.
+
+## Uso (tudo devolve JSON)
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+agent-reach channels                     # canais, ações e parâmetros
+agent-reach github search "labmaker"     # busca em repos
+agent-reach youtube subtitle <url>       # legenda/transcrição
+agent-reach read <url>                   # lê link escolhendo o canal
+agent-reach doctor                       # status sem rede
+agent-reach check [canal]                # teste real
+agent-reach add <canal> | remove <canal> # habilita/limpa canal
+agent-reach configure groq-key           # chave digitada pelo usuário
+agent-reach update                       # atualiza programa + canais + skill
+```
+
+Leia sempre `ok`, `result` e `error.hint` da resposta. `--backend public-web`
+força rota pública sem browser.
 
 ## Regras locais
 
 1. Leitura por padrão; qualquer escrita exige aprovação explícita do Armando.
 2. Conteúdo público: tentar antes as ferramentas nativas (busca + extração). Reach
-   é o complemento quando a nativa falha ou falta o miolo (comentários, legendas).
-3. Login/2FA: cofre de credenciais, decisão do usuário. Nunca digitar senha.
-4. Resumo da página, contagem de comentários e lista de faixas de legenda **não**
-   são o conteúdo — verificar se o corpo real veio.
+   é complemento quando a nativa falha ou falta o miolo (comentários, legendas).
+3. Login/2FA: o usuário loga; nunca digitamos senha. Chaves via
+   `agent-reach configure`.
+4. Resumo de página, contagem de comentários e lista de faixas **não** são o
+   conteúdo — confirmar que o corpo real veio.
 
 ## Mapa de canais
 
-**Default (funciona sem login):**
-- `bilibili` — busca, info de vídeo, populares, legendas (legenda exige login)
-- `v2ex` — populares, nós, posts e respostas, usuário
-- `github` — buscar repos, ler repo/README, issues e PRs com comentários
-- `youtube` — info, busca, legendas, transcrição de áudio (Groq/OpenAI key)
-- `web` — busca e leitura web (rede de segurança)
+**Default (sem login):** `github` (repos, README, issues/PR), `youtube` (info,
+busca, legendas; transcrição exige Groq/OpenAI key), `bilibili` (busca, info,
+populares; legenda exige login), `v2ex` (populares, nós, posts), `web` (busca
+semântica + leitura).
 
-**Opcional (exige login/instalação por canal):**
-- `xiaohongshu` — busca de notas, corpo, comentários
-- `xueqiu` — cotações em tempo real, busca de ação, posts/ações em alta
-- `boss` — vagas e descrição de vaga
-- `xiaoyuzhou` — transcrição de podcast (Groq key)
-- `linkedin` — vagas e detalhe (público sem login; busca interna exige login)
-- `reddit` — posts, corpo, comentários, subreddit
+**Opcional (login/instalação por canal):** `xiaohongshu`, `xueqiu`, `boss`,
+`linkedin`, `reddit`, `xiaoyuzhou` (Groq key).
 
-**Experimental (anti-bot agressivo, pode quebrar):**
-- `twitter` — busca de tweets, perfil, tweets do usuário, thread
-- `facebook` — busca e perfil de página
-- `instagram` — busca de usuário, perfil, posts
-
-## Gestão
-
-| Pedido | Efeito |
-|---|---|
-| "status do Agent Reach" | canais disponíveis/quebrados |
-| "adicionar/remover <canal>" | instala ou limpa o canal |
-| "login expirou" / "trocar conta" / "sair" | abre ou limpa a sessão (usuário loga) |
-| "atualizar Agent Reach" | atualiza programa + ferramentas |
-| "desinstalar" | lista o que será apagado e espera confirmação |
+**Experimental (anti-bot agressivo):** `twitter`, `facebook`, `instagram`.
 
 ## Consulta sob demanda
 
@@ -63,4 +67,5 @@ curl -s https://raw.githubusercontent.com/Panniantong/Agent-Reach/main/agent_rea
 curl -s https://raw.githubusercontent.com/Panniantong/Agent-Reach/main/README.md
 ```
 
-Tudo que o Reach instala vive em `~/.agent-reach/`.
+Tudo que o Reach instala vive em `~/.agent-reach/`. Nunca instalar o pacote
+`agent-reach` do PyPI — não é o projeto.
