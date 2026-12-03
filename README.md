@@ -42,6 +42,40 @@ bash scripts/verificar-coerencia.sh   # falha se houver cópia editável no perf
 
 Repo é biblioteca, instalação é recorte: skill não instalada não é erro.
 
+
+## Roteamento — quando o agente carrega a skill sozinho
+
+A `description` é o gatilho, não o corpo. O Hermes injeta nome + descrição de
+toda skill instalada em cada turno e o agente decide o que carregar a partir
+disso. Consequências práticas:
+
+1. **Skill fora do perfil é invisível.** O agente não sabe que ela existe e não
+   vai pedir para instalar no meio da tarefa. Por isso todas as 23 do repo
+   estão instaladas — as que "ficaram de fora" ficaram de fora duas vezes: do
+   perfil e da minha memória.
+2. **A descrição descreve o MOMENTO, não o assunto.** "Use when the user asks to
+   apply a Knap template" aciona. "Knap CLI" não aciona, porque descreve tema.
+3. **Corpo custa só quando é lido.** 67 skills instaladas custam 67 linhas de
+   descrição por turno; os corpos só entram quando o agente chama `skill_view`.
+   Carregar tudo por garantia é o desperdício caro.
+
+Mapa rápido de gatilho:
+
+| O que o professor pede | Skill que entra |
+|---|---|
+| gerar/auditar SD, fases, 3MP, rubrica | `labmaker-sd` |
+| tipo/nome/partes/materiais do artefato | `labmaker-artefato` |
+| desenho técnico / prancha de montagem | `maker-blueprint`, `prancha-maker` |
+| tela do portal, paleta, contraste | `labmaker-portal-ui` |
+| VPS, containers, deploy | `labmaker-ops` |
+| decisões, fontes, pedagogia no Obsidian | `vault-labmaker`, `obsidian-markdown` |
+| nota/quadro/atributos no vault | `obsidian-cli`, `obsidian-bases`, `json-canvas`, `knap` |
+| ler página web / documentação | `defuddle`, `browser-use`, `agent-reach` |
+| resposta longa demais / custo | `caveman` |
+| debug, code review, TDD | `systematic-debugging`, `requesting-code-review`, `test-driven-development`, `superpowers` |
+| UI/design, landing, infográfico | `awesome-design-md`, `addy-osmani-skills`, `claude-design` |
+| texto/copy, divulgação | `humanizer`, `marketing-skills` |
+
 ## Formato
 
 ```
