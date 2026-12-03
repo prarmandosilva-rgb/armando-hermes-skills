@@ -20,6 +20,28 @@ nunca no `.venv` do LabMaker):
 usuário nem pede senha. Canais default ativos e testados: `github`, `youtube`,
 `bilibili`, `v2ex`, `web`.
 
+## Instalar / atualizar
+
+Pré-requisito: `uv` no PATH (instalador oficial em astral.sh/uv; conferir com
+`uv --version` antes de seguir).
+
+```bash
+uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip
+agent-reach setup      # liga canais default + instala skill
+agent-reach update     # atualização depois de instalado
+```
+
+Instalação sempre em `uv tool` (ambiente isolado), nunca no venv do projeto e
+nunca pelo pacote `agent-reach` do PyPI — não é o projeto.
+
+`setup` instala a skill em `~/.agents/skills/agent-reach` e cria um **symlink**
+em `~/.hermes/skills/agent-reach`. Trocar esse symlink por um diretório próprio
+(como este arquivo) faz o `agent-reach update` parar de refrescar a cópia local:
+a versão mantida pelo projeto continua em `~/.agents/skills/agent-reach`, e é lá
+que se consulta quando a operação depende de detalhe novo de canal. Depois de
+qualquer `update`, rodar `agent-reach doctor` e `agent-reach check <canal>` para
+confirmar que o canal voltou.
+
 ## Uso (tudo devolve JSON)
 
 ```bash

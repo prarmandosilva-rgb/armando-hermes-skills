@@ -1,0 +1,34 @@
+# SKILLS.lock — inventário das skills
+
+Mantido à mão. Regra: **o repo é a fonte; o perfil recebe symlink** — o
+`scripts/verificar-coerencia.sh` confere se essa regra está sendo cumprida.
+
+Campos: nome · tipo (propria/upstream) · caminho no repo · versão · sha256 do
+SKILL.md (12 chars) · origem.
+
+`propria` = escrita e mantida por nós, pode ser editada.
+`upstream` = baixada de fora; não se edita — atualiza-se e reescreve a linha.
+
+agent-reach	upstream	alcance/agent-reach	-	8cb29ed9fa13	github.com/Panniantong/Agent-Reach
+browser-use	upstream	alcance/browser-use	-	8f7ed871f01a	hermes builtin / playwright
+karpathy-rules	upstream	comportamento/karpathy-rules	-	7aae94a827d8	skill propria (regras de codigo)
+superpowers	upstream	comportamento/superpowers	-	aa190463a647	upstream
+caveman	propria	custo/caveman	-	415d43518f2b	?
+defuddle	propria	custo/defuddle	-	998901ffe23b	?
+addy-osmani-skills	upstream	entrega/addy-osmani-skills	-	63eb3857ffda	upstream
+awesome-design-md	upstream	entrega/awesome-design-md	-	aea2b056f50c	upstream
+humanizer	upstream	entrega/humanizer	4.0.0	c53e3aac0262	skill propria (voz humana)
+marketing-skills	upstream	entrega/marketing-skills	-	6dede3b6eea1	upstream
+json-canvas	upstream	entrega/obsidian-skills/json-canvas	1.0.0	b3fcfe62efe1	obsidian-skills
+knap	upstream	entrega/obsidian-skills/knap	-	252d2146d9ac	upstream
+obsidian-bases	upstream	entrega/obsidian-skills/obsidian-bases	1.0.0	19ec6adcdafa	obsidian-skills
+obsidian-cli	upstream	entrega/obsidian-skills/obsidian-cli	-	28f66289b1cf	upstream
+obsidian-headless	upstream	entrega/obsidian-skills/obsidian-headless	-	8359512f18a6	upstream
+obsidian-markdown	upstream	entrega/obsidian-skills/obsidian-markdown	1.0.0	b68cb246c26f	obsidian-skills
+labmaker-artefato	propria	labmaker/labmaker-artefato	1.0.0	d193c26162e7	labmaker
+labmaker-ops	propria	labmaker/labmaker-ops	1.0.0	4bc1c2be275e	labmaker
+labmaker-portal-ui	propria	labmaker/labmaker-portal-ui	1.0.0	f69f0eeae79c	labmaker
+labmaker-sd	propria	labmaker/labmaker-sd	1.1.0	c08c2346339f	labmaker
+maker-blueprint	propria	labmaker/maker-blueprint	1.0.0	5f2d0081ae70	labmaker
+prancha-maker	propria	labmaker/prancha-maker	1.0.0	2531045432f3	labmaker
+vault-labmaker	propria	labmaker/vault-labmaker	1.0.0	86ffb4ca2075	labmaker

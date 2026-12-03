@@ -55,6 +55,32 @@ Smoke test: `https://example.com` → 200, título "Example Domain". Não espere
 `h1` genérico para validar — a página de exemplo muda de markup; validar por
 `status` + `title` + presença de texto no body.
 
+## QA de interface — medir, não opinar
+
+Antes de dizer que uma tela "ficou melhor", extraia números; screenshot é para o
+usuário, número é para o parecer.
+
+```python
+# overflow horizontal no mobile (a quebra clássica de flex)
+pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+# iframe com altura fixa: h << scroll = documento cortado
+pg.evaluate("""() => { const f = document.querySelector('iframe');
+  const r = f.getBoundingClientRect();
+  return {h: Math.round(r.height), scroll: f.contentDocument.documentElement.scrollHeight}; }""")
+```
+
+- **Esperar a ausência do indicador, não o tamanho do body.** Loop com
+  `while "gerando" in body` e teto de tempo; cortar por `len(body) > N` encerra
+  cedo porque o próprio texto da página contém a palavra-chave buscada.
+- **Fechar a aba não cancela um POST já enviado** — o trabalho termina no
+  servidor e grava. Conferir no backend antes de repetir a ação, senão o teste
+  duplica dados e esconde o bug de idempotência que se queria achar.
+- **Header de identidade/tenant não passa pelo navegador nativo:** usar
+  `new_context(extra_http_headers={...})` no Playwright. Sem isso a página
+  responde "acesso negado" e parece bug de app.
+- **Repetir o mesmo script contra o ambiente candidato e o de produção** e
+  comparar os números par a par; um único ambiente só prova que algo renderiza.
+
 ## Ciclo
 
 1. Abrir a URL e aguardar a rede ociosa.
