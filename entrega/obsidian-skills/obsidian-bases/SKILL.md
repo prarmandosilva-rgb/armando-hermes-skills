@@ -1,6 +1,6 @@
 ---
 name: obsidian-bases
-description: "Criar e editar Bases .base (tabelas, filtros, fórmulas)."
+description: "Use when creating or editing Obsidian .base tables."
 version: 1.0.0
 author: Obsidian (obsidianmd/obsidian-skills)
 license: MIT

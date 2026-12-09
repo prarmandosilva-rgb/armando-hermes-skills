@@ -1,6 +1,6 @@
 ---
 name: json-canvas
-description: "Criar e editar canvas .canvas (mapas mentais, fluxos)."
+description: "Use when creating or editing .canvas mind maps or flows."
 version: 1.0.0
 author: Obsidian (obsidianmd/obsidian-skills)
 license: MIT

@@ -1,6 +1,6 @@
 ---
 name: obsidian-markdown
-description: "Markdown do Obsidian: wikilinks, callouts, propriedades."
+description: "Use when writing Obsidian Markdown, wikilinks, callouts."
 version: 1.0.0
 author: Obsidian (obsidianmd/obsidian-skills)
 license: MIT

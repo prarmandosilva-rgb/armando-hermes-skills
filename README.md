@@ -26,6 +26,7 @@ bash scripts/verificar-coerencia.sh   # falha se houver cópia editável no perf
 ### `custo/` — economia de tokens e contexto
 - **caveman** — resposta telegráfica, zero filler, fato técnico intacto. Ligada por padrão nesta frente.
 - **defuddle** — página web em Markdown limpo, sem ruído de layout.
+- **codebase-memory** — grafo do backend: localizar símbolo/impacto antes de ler o arquivo.
 
 ### `comportamento/` — como o agente pensa e age
 - **karpathy-rules** — código simples, diff pequeno, sem abstração prematura.
@@ -37,8 +38,10 @@ bash scripts/verificar-coerencia.sh   # falha se houver cópia editável no perf
 
 ### `entrega/` — produção de material
 - **humanizer** — reescrever texto com voz humana, sem perder conteúdo.
-- **obsidian-skills/** — `obsidian-markdown`, `json-canvas`, `obsidian-bases`, `obsidian-cli`, `obsidian-headless`, `knap`
-- **marketing-skills**, **addy-osmani-skills**, **awesome-design-md** — (não instaladas)
+- **obsidian-skills/** — `obsidian-markdown`, `json-canvas`, `obsidian-bases`, `knap` (`obsidian-cli` e `obsidian-headless` não instaladas no perfil — sem app/binário na VPS)
+- **marketing-skills** — 53 skills de copy, CRO, SEO e growth (sob demanda).
+- **addy-osmani-skills** — 26 skills de engenharia e gates de entrega web (sob demanda).
+- **awesome-design-md** — 66 estilos de DESIGN.md para UI (sob demanda).
 
 Repo é biblioteca, instalação é recorte: skill não instalada não é erro.
 
@@ -71,6 +74,7 @@ Mapa rápido de gatilho:
 | decisões, fontes, pedagogia no Obsidian | `vault-labmaker`, `obsidian-markdown` |
 | nota/quadro/atributos no vault | `obsidian-cli`, `obsidian-bases`, `json-canvas`, `knap` |
 | ler página web / documentação | `defuddle`, `browser-use`, `agent-reach` |
+| achar função/rota/impacto no backend | `codebase-memory` |
 | resposta longa demais / custo | `caveman` |
 | debug, code review, TDD | `systematic-debugging`, `requesting-code-review`, `test-driven-development`, `superpowers` |
 | UI/design, landing, infográfico | `awesome-design-md`, `addy-osmani-skills`, `claude-design` |

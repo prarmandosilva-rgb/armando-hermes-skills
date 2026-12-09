@@ -48,6 +48,8 @@ com palavra exata. Filtre por tipo quando souber: `--tipo decisao|fonte|componen
 
 ## Escrever uma nota
 
+**Gatilho obrigatório:** sempre que uma decisão de arquitetura, pedagogia ou modelo for fechada com o Armando no chat, gravar/atualizar a nota no vault e rodar `indexar.sh` **na mesma entrega**, antes de passar para o próximo assunto ou fazer `handoff`.
+
 Só depois de uma decisão nova ou de uma fonte nova — não a cada conversa.
 
 1. Escolha a pasta pelo tipo: `10-fontes`, `20-decisoes`, `30-componentes`, `40-operacao`, `00-inbox`.
