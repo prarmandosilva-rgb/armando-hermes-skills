@@ -22,7 +22,9 @@ que faz o agente carregar a skill certa sem o professor pedir. Por isso:
 
 agent-reach	upstream	alcance/agent-reach	-	8cb29ed9fa13	github.com/Panniantong/Agent-Reach
 browser-use	upstream	alcance/browser-use	-	8f7ed871f01a	hermes builtin / playwright
+arquivos-de-producao	propria	comportamento/arquivos-de-producao	1.0.0	768df6a1336a	labmaker
 karpathy-rules	upstream	comportamento/karpathy-rules	-	7aae94a827d8	propria (regras de codigo)
+opencode	propria	comportamento/opencode	1.0.0	7d32bd66479f	hermes/opencode
 superpowers	upstream	comportamento/superpowers	-	aa190463a647	obra/superpowers
 caveman	propria	custo/caveman	-	415d43518f2b	labmaker
 codebase-memory	propria	custo/codebase-memory	1.0.0	3443362e8d06	labmaker
@@ -38,9 +40,11 @@ obsidian-cli	upstream	entrega/obsidian-skills/obsidian-cli	-	28f66289b1cf	obsidi
 obsidian-headless	upstream	entrega/obsidian-skills/obsidian-headless	-	8359512f18a6	obsidian-skills
 obsidian-markdown	upstream	entrega/obsidian-skills/obsidian-markdown	1.0.0	b68cb246c26f	obsidian-skills
 labmaker-artefato	propria	labmaker/labmaker-artefato	1.0.0	d193c26162e7	labmaker
+desenho-por-contrato	propria	labmaker/desenho-por-contrato	1.0.0	a210013e5263	labmaker
 labmaker-ops	propria	labmaker/labmaker-ops	1.0.0	4bc1c2be275e	labmaker
 labmaker-portal-ui	propria	labmaker/labmaker-portal-ui	1.0.0	f69f0eeae79c	labmaker
 labmaker-sd	propria	labmaker/labmaker-sd	1.1.0	c08c2346339f	labmaker
 maker-blueprint	propria	labmaker/maker-blueprint	1.0.0	5f2d0081ae70	labmaker
 prancha-maker	propria	labmaker/prancha-maker	1.0.0	2531045432f3	labmaker
 vault-labmaker	propria	labmaker/vault-labmaker	1.0.0	86ffb4ca2075	labmaker
+saude-cotacao	propria	saude/saude-cotacao	1.0.0	57a9a71139f0	saude

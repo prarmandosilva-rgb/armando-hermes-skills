@@ -22,6 +22,7 @@ bash scripts/verificar-coerencia.sh   # falha se houver cópia editável no perf
 - **labmaker-portal-ui** — tela do portal: paleta, contraste, celular.
 - **labmaker-ops** — status do VPS, só leitura.
 - **vault-labmaker** — decisões, fontes e pedagogia no Obsidian.
+- **desenho-por-contrato** — desenho gerado a partir de spec em JSON/YAML.
 
 ### `custo/` — economia de tokens e contexto
 - **caveman** — resposta telegráfica, zero filler, fato técnico intacto. Ligada por padrão nesta frente.
@@ -30,7 +31,9 @@ bash scripts/verificar-coerencia.sh   # falha se houver cópia editável no perf
 
 ### `comportamento/` — como o agente pensa e age
 - **karpathy-rules** — código simples, diff pequeno, sem abstração prematura.
-- **superpowers** — (não instalada)
+- **superpowers** — fluxo disciplinado de debug, TDD e review.
+- **arquivos-de-producao** — uso de arquivos reais de produção em testes.
+- **opencode** — delegação multi-arquivo headless via OpenCode CLI.
 
 ### `alcance/` — ler plataformas e páginas com JS
 - **agent-reach** — mapa read-only de plataformas sociais.
@@ -43,6 +46,9 @@ bash scripts/verificar-coerencia.sh   # falha se houver cópia editável no perf
 - **addy-osmani-skills** — 26 skills de engenharia e gates de entrega web (sob demanda).
 - **awesome-design-md** — 66 estilos de DESIGN.md para UI (sob demanda).
 
+### `saude/` — projeto Saúde (perfil `saude`)
+- **saude-cotacao** — cotações de farmácias, labs e clínicas via WhatsApp (`127.0.0.1:8787`).
+
 Repo é biblioteca, instalação é recorte: skill não instalada não é erro.
 
 
@@ -53,14 +59,15 @@ toda skill instalada em cada turno e o agente decide o que carregar a partir
 disso. Consequências práticas:
 
 1. **Skill fora do perfil é invisível.** O agente não sabe que ela existe e não
-   vai pedir para instalar no meio da tarefa. Por isso todas as 23 do repo
-   estão instaladas — as que "ficaram de fora" ficaram de fora duas vezes: do
-   perfil e da minha memória.
+   vai pedir para instalar no meio da tarefa. Por isso 25 das 28 do repo
+   estão instaladas no perfil `default` (`saude-cotacao` fica no perfil `saude`;
+   `obsidian-cli` e `obsidian-headless` ficam de fora por falta de app/binário) —
+   as que "ficaram de fora" ficaram de fora duas vezes: do perfil e da minha memória.
 2. **A descrição descreve o MOMENTO, não o assunto.** "Use when the user asks to
    apply a Knap template" aciona. "Knap CLI" não aciona, porque descreve tema.
-3. **Corpo custa só quando é lido.** 67 skills instaladas custam 67 linhas de
-   descrição por turno; os corpos só entram quando o agente chama `skill_view`.
-   Carregar tudo por garantia é o desperdício caro.
+3. **Corpo custa só quando é lido.** 90 skills instaladas no perfil `default`
+   custam 90 linhas de descrição por turno; os corpos só entram quando o agente
+   chama `skill_view`. Carregar tudo por garantia é o desperdício caro.
 
 Mapa rápido de gatilho:
 
