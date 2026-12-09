@@ -38,8 +38,17 @@ Pitfalls que custam tempo:
 - Sempre `browser.close()`; processo órfão segura RAM até reiniciar.
 
 Caminhos: `/home/armando/.hermes/browser-venv/bin/{python,playwright}`,
-browsers em `~/.cache/ms-playwright/`. O `browser_exec` do Hermes pode estar
-`--skip-browser`; nesse caso use o venv.
+browsers em `~/.cache/ms-playwright/`.
+
+### Qual caminho usar
+
+- **`browser_exec` (padrão, interativo):** navegação passo a passo, cliques,
+  formulários e inspeção visual; `capture_screenshot()` já anexa a imagem ao
+  contexto e `close_tab()` fecha a aba ao terminar. Preferir este caminho.
+- **`~/.hermes/browser-venv` (Playwright):** scripts de QA repetíveis (desktop +
+  mobile, candidato vs. produção) e rotas que exigem `extra_http_headers`
+  (ex.: `cf-access-authenticated-user-email`). Também é o fallback quando
+  `browser_exec` estiver `--skip-browser`.
 
 ```python
 from playwright.sync_api import sync_playwright
@@ -51,7 +60,8 @@ with sync_playwright() as p:
     b.close()
 ```
 
-Smoke test: `https://example.com` → 200, título "Example Domain". Não espere
+Smoke test: `https://example.com` → 200, título **contendo** "Example Domain".
+Não espere
 `h1` genérico para validar — a página de exemplo muda de markup; validar por
 `status` + `title` + presença de texto no body.
 
