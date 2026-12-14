@@ -1,0 +1,21 @@
+{
+  "_nota": "Pools do Jev. Esquema real (jevkit/route.py): tiers simple/medium/hard x especialidade general/coding/writing/research/vision; cada pool e uma lista de 'openrouter:<slug>' e o Jev leva o mais barato do pool. Especialidade nao declarada cai no general do tier. A escada segue o PRECO medido: rotear para baixo tem de custar menos. Nao existe safety_rails nem min_tier_on_risk: palavra de risco e detectada no codigo e eleva a tarefa para medium no minimo.",
+  "tiers": {
+    "simple": {
+      "general": ["openrouter:deepseek/deepseek-v4.1-flash"],
+      "coding": ["openrouter:deepseek/deepseek-v4.1-flash"],
+      "vision": ["openrouter:google/gemini-3.5-flash-lite"]
+    },
+    "medium": {
+      "general": ["openrouter:google/gemini-3.5-flash-lite"],
+      "coding": ["openrouter:deepseek/deepseek-v4.1-flash"],
+      "writing": ["openrouter:google/gemini-3.5-flash-lite"],
+      "vision": ["openrouter:google/gemini-3.5-flash-lite"]
+    },
+    "hard": {
+      "general": ["openrouter:google/gemini-4-hydrogen"],
+      "coding": ["openrouter:google/gemini-4-hydrogen"],
+      "vision": ["openrouter:google/gemini-4-hydrogen"]
+    }
+  }
+}

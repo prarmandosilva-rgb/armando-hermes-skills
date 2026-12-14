@@ -20,12 +20,13 @@ que faz o agente carregar a skill certa sem o professor pedir. Por isso:
   manter 60 skills instaladas custa 60 linhas de descrição por turno, não 60
   corpos. Quem carrega tudo "por garantia" paga caro sem necessidade.
 
-agent-reach	upstream	alcance/agent-reach	-	8cb29ed9fa13	github.com/Panniantong/Agent-Reach
+agent-reach	upstream	alcance/agent-reach	-	36059a3cfff9	github.com/Panniantong/Agent-Reach
 browser-use	upstream	alcance/browser-use	-	8f7ed871f01a	hermes builtin / playwright
 arquivos-de-producao	propria	comportamento/arquivos-de-producao	1.0.0	768df6a1336a	labmaker
 karpathy-rules	upstream	comportamento/karpathy-rules	-	7aae94a827d8	propria (regras de codigo)
-opencode	propria	comportamento/opencode	1.0.0	7d32bd66479f	hermes/opencode
+opencode	propria	comportamento/opencode	1.0.0	aef23bbddb32	hermes/opencode
 superpowers	upstream	comportamento/superpowers	-	aa190463a647	obra/superpowers
+arquitetura-padrao-vps	propria	core/arquitetura-padrao-vps	1.0.0	9791350e9770	vps
 caveman	propria	custo/caveman	-	415d43518f2b	labmaker
 codebase-memory	propria	custo/codebase-memory	1.0.0	3443362e8d06	labmaker
 defuddle	propria	custo/defuddle	-	998901ffe23b	labmaker
@@ -39,12 +40,14 @@ obsidian-bases	upstream	entrega/obsidian-skills/obsidian-bases	1.0.0	19ec6adcdaf
 obsidian-cli	upstream	entrega/obsidian-skills/obsidian-cli	-	28f66289b1cf	obsidian-skills
 obsidian-headless	upstream	entrega/obsidian-skills/obsidian-headless	-	8359512f18a6	obsidian-skills
 obsidian-markdown	upstream	entrega/obsidian-skills/obsidian-markdown	1.0.0	b68cb246c26f	obsidian-skills
+jev-triagem-lote	propria	jev/jev-triagem-lote	1.0.0	4f69a78977d2	vps
 labmaker-artefato	propria	labmaker/labmaker-artefato	1.0.0	d193c26162e7	labmaker
 desenho-por-contrato	propria	labmaker/desenho-por-contrato	1.0.0	a210013e5263	labmaker
-labmaker-ops	propria	labmaker/labmaker-ops	1.0.0	4bc1c2be275e	labmaker
+labmaker-ops	propria	labmaker/labmaker-ops	1.0.0	8013c4a3a976	labmaker
 labmaker-portal-ui	propria	labmaker/labmaker-portal-ui	1.0.0	f69f0eeae79c	labmaker
 labmaker-sd	propria	labmaker/labmaker-sd	1.1.0	c08c2346339f	labmaker
 maker-blueprint	propria	labmaker/maker-blueprint	1.0.0	5f2d0081ae70	labmaker
 prancha-maker	propria	labmaker/prancha-maker	1.0.0	2531045432f3	labmaker
-vault-labmaker	propria	labmaker/vault-labmaker	1.0.0	86ffb4ca2075	labmaker
-saude-cotacao	propria	saude/saude-cotacao	1.0.0	57a9a71139f0	saude
+roteamento-de-modelos	propria	labmaker/roteamento-de-modelos	1.0.0	b5d31a702ea1	labmaker
+vault-labmaker	propria	labmaker/vault-labmaker	1.0.0	3b3f2894f8e3	labmaker
+saude-cotacao	propria	saude/saude-cotacao	1.0.0	67fbec641194	saude

@@ -69,6 +69,9 @@ força rota pública sem browser.
    `agent-reach configure`.
 4. Resumo de página, contagem de comentários e lista de faixas **não** são o
    conteúdo — confirmar que o corpo real veio.
+5. **Uso em lote / automação / cron:** em leitura pontual (1 link), seguir normal;
+   em pesquisa em lote, filtrar o retorno com Jev (`jev-triagem-lote` /
+   `arquitetura-padrao-vps`) antes de enviar conteúdo bruto para LLM pago.
 
 ## Mapa de canais
 

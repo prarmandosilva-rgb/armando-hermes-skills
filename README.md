@@ -14,6 +14,12 @@ bash scripts/verificar-coerencia.sh   # falha se houver cópia editável no perf
 
 ## Categorias
 
+### `core/` — arquitetura obrigatória da VPS
+- **arquitetura-padrao-vps** — padrão de custo, segurança e entrega para scripts, crons e perfis na VPS.
+
+### `jev/` — triagem e roteamento local
+- **jev-triagem-lote** — triagem e classificação em lote (Jev + `executor_free`) com `--dry-run` padrão.
+
 ### `labmaker/` — o projeto
 - **labmaker-sd** — gerar e auditar a SD: percurso, quatro fases, 3MP, rubrica, 45 min.
 - **labmaker-artefato** — o contrato do objeto: tipo, nome, partes, materiais.
@@ -21,6 +27,7 @@ bash scripts/verificar-coerencia.sh   # falha se houver cópia editável no perf
 - **prancha-maker** — prancha no padrão do laboratório.
 - **labmaker-portal-ui** — tela do portal: paleta, contraste, celular.
 - **labmaker-ops** — status do VPS, só leitura.
+- **roteamento-de-modelos** — escolha de modelo por tarefa, Jev e proxy `freellmapi` (`executor_free`).
 - **vault-labmaker** — decisões, fontes e pedagogia no Obsidian.
 - **desenho-por-contrato** — desenho gerado a partir de spec em JSON/YAML.
 
@@ -78,6 +85,9 @@ Mapa rápido de gatilho:
 | desenho técnico / prancha de montagem | `maker-blueprint`, `prancha-maker` |
 | tela do portal, paleta, contraste | `labmaker-portal-ui` |
 | VPS, containers, deploy | `labmaker-ops` |
+| novo script, cron ou perfil na VPS | `arquitetura-padrao-vps` |
+| triagem em lote no vault ou pesquisa | `jev-triagem-lote` |
+| escolha de modelo, `executor_free`, custo | `roteamento-de-modelos` |
 | decisões, fontes, pedagogia no Obsidian | `vault-labmaker`, `obsidian-markdown` |
 | nota/quadro/atributos no vault | `obsidian-cli`, `obsidian-bases`, `json-canvas`, `knap` |
 | ler página web / documentação | `defuddle`, `browser-use`, `agent-reach` |

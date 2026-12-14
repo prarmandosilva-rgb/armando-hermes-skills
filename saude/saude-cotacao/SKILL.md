@@ -23,7 +23,27 @@ Se não responderem, iniciar em background:
 - API:
   `cd /home/armando/saude-cotacao && nohup .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8787 > data/api.log 2>&1 &`
 
-## 2. Criar uma cotação (envia WhatsApp para vários fornecedores)
+## 2. Buscar e filtrar fornecedores (jev-triagem-lote --perfil pesquisa)
+
+Quando houver resultados brutos de busca (`web_search` ou Decodo) salvos em `.jsonl` no `scratch`:
+
+1. Filtrar ruído com Jev e extrair contatos estruturados via `executor_free`:
+```bash
+python3 ~/.hermes/profiles/saude/skills/jev-triagem-lote/scripts/triagem_lote.py \
+  --perfil pesquisa --source /caminho/busca.jsonl --limit 15 --dry-run
+```
+2. Gerar e revisar o **preview** do payload para `/cotacoes` (normaliza celulares BR `55 + DDD + dígitos`, 12–13 dígitos, e descarta fixos/inválidos):
+```bash
+python3 ~/.hermes/profiles/saude/skills/saude-cotacao/scripts/pesquisa_para_cotacao.py \
+  --report /caminho/triagem_YYYYMMDD_HHMMSS.json \
+  --categoria clinica_exame \
+  --titulo "Exame EEG em Itajaí" \
+  --cidade "Itajaí/SC" \
+  --mensagem "Olá! Gostaria de cotar valor e horários para exame EEG."
+```
+3. Somente após confirmação explícita do usuário no Telegram, enviar com `--send`.
+
+## 3. Criar uma cotação (envia WhatsApp para vários fornecedores)
 
 ```bash
 curl -s -X POST http://127.0.0.1:8787/cotacoes \

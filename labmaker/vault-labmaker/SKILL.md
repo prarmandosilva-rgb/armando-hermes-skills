@@ -8,7 +8,7 @@ tags: [labmaker, obsidian, vault, memoria, decisao]
 metadata:
   hermes:
     tags: [labmaker, obsidian, vault, memoria, decisao]
-    related_skills: [obsidian, labmaker-ops]
+    related_skills: [obsidian, labmaker-ops, arquitetura-padrao-vps]
 ---
 
 # Vault do LabMaker (Obsidian + pgvector)
@@ -89,8 +89,8 @@ não existe no Python do host nem no runtime do Hermes: rode
 --env-file /home/armando/backend/.env -e POSTGRES_HOST=labmaker_db -w /app armando-api:deploy-v8.1
 python /opt/vault/indexar.py /vault`. O `.env` do backend **não** traz `DATABASE_URL` (o compose
 injeta) — por isso o `-e POSTGRES_HOST` e a montagem da rede `armando_default`.
-- **Nunca escreva segredos** (`OPENROUTER_API_KEY`, senhas) no vault — ele é versionável e vai para
-git.
+- **Nunca escreva segredos** (`OPENROUTER_API_KEY`, senhas, tokens) no vault — ele é versionável e vai para
+  git (trava de segurança da `arquitetura-padrao-vps`).
 
 ## Conexão com o resto
 

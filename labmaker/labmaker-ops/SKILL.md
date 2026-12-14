@@ -9,7 +9,7 @@ metadata:
   hermes:
     tags: [labmaker, vps, docker, monitoring, postgres, ops]
     category: productivity
-    related_skills: [hermes-agent]
+    related_skills: [hermes-agent, arquitetura-padrao-vps]
 ---
 
 # LabMaker — operações e monitoramento
@@ -27,6 +27,10 @@ permissão para editar o projeto.
 > **Conhecimento do projeto não mora aqui.** Decisão com motivo, fonte oficial e pedagogia por
 > componente ficam no vault indexado — skill `vault-labmaker` (`buscar.sh "<pergunta>"`). Consulte
 > antes de propor refazer algo já decidido; esta skill carrega só a operação e a auditoria.
+>
+> **Novos scripts, crons e automações na VPS** seguem obrigatoriamente a skill
+> `arquitetura-padrao-vps` (`--dry-run` padrão, bind em `127.0.0.1`, triagem via
+> Jev antes de LLM pago e `executor_free` antes do OpenRouter).
 
 - Status do servidor, containers, disco, RAM ou saúde da API do LabMaker.
 - Aulas agendadas, agendamentos do laboratório, consultas ao Postgres de produção.

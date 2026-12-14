@@ -8,7 +8,7 @@ tags: [opencode, delegacao, worktree, spec, gate]
 metadata:
   hermes:
     tags: [opencode, delegacao, worktree, spec, gate]
-    related_skills: [codex, claude-code, labmaker-ops, karpathy-rules]
+    related_skills: [codex, claude-code, labmaker-ops, karpathy-rules, arquitetura-padrao-vps, roteamento-de-modelos]
 ---
 
 # OpenCode CLI — delegação de construção multiarquivo
@@ -221,8 +221,14 @@ que a tarefa inteira delegada — e o executor barato faz o mesmo em uma chamada
   arquivo proibido, `py_compile`, pytest; devolve JSON
   `{aprovado, ok, falhas, avisos}` e exit 0/1.
 - Rotas de modelo via plugin `advanced-delegation`
-  (`delegation.backend: model_map`): `arquiteto` = frontier, `executor` =
-  deepseek-flash, `revisor` = flash-lite, `default: executor`.
+  (`delegation.backend: model_map`): `executor_free` (`http://127.0.0.1:3001/v1`,
+  `freellmapi/auto`) como **Nível 0** para edições mecânicas em worktree (ou
+  `opencode run -m freellmapi/auto ...`), escalonando para `executor` pago
+  (`deepseek-flash`) após 2 falhas; `revisor` = `flash-lite`; `arquiteto` =
+  frontier só em falhas estruturais. Tarefas com palavras de risco (`production`,
+  `delete`, `drop`, `migration`, `security`, `deploy`) sobem direto pelo Jev
+  (`jev_supervise` / `jev lane step`), conforme `arquitetura-padrao-vps` e
+  `roteamento-de-modelos`.
   `hermes config set delegation.backends.model_map.options '<json>'` funciona
   sem editar o YAML à mão, e ligar o plugin já recarrega no gateway rodando.
 
