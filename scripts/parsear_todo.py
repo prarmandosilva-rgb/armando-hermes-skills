@@ -5,7 +5,7 @@ Regras:
 - Somente leitura.
 - Seção `## Em andamento`: lê apenas linhas que começam com `- [ ]`.
   Ignora `[x]`, `[ADIADO`, `[CONGELADO`, `[CONCLUÍDO`.
-  Se houver data `[YYYY-MM-DD]` nos primeiros 80 chars, descarta itens mais
+  Se houver data `[YYYY-MM-DD]` na linha, descarta itens mais
   antigos que `--dias` (padrão: 15 dias).
 - Seção `## Agenda`: lê apenas linhas `- [ ]` com data marcada (`[YYYY-MM]` ou
   `[YYYY-MM-DD]`).
@@ -60,12 +60,11 @@ def parsear(path: Path, dias: int = 15, hoje: dt.date | None = None) -> dict:
         if not stripped.startswith("- [ ]"):
             continue
 
-        prefixo = stripped[:100]
         if secao == "em andamento":
-            if IGNORAR_RE.search(prefixo):
+            if IGNORAR_RE.search(stripped):
                 descartadas_tag += 1
                 continue
-            m_data = DATA_ISO_RE.search(prefixo)
+            m_data = DATA_ISO_RE.search(stripped)
             if m_data:
                 try:
                     item_data = dt.date.fromisoformat(m_data.group(1))
@@ -81,7 +80,7 @@ def parsear(path: Path, dias: int = 15, hoje: dt.date | None = None) -> dict:
                 }
             )
         elif secao == "agenda":
-            m_ag = AGENDA_DATA_RE.search(prefixo)
+            m_ag = AGENDA_DATA_RE.search(stripped)
             if not m_ag:
                 continue
             texto = AGENDA_DATA_RE.sub("", limpar_texto(stripped), count=1).strip(" —-:")

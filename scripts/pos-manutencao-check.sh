@@ -51,9 +51,11 @@ if [ -f "$ENV_FILE" ]; then
     BOT_TOKEN=$(grep -E '^TELEGRAM_BOT_TOKEN=' "$ENV_FILE" | head -n 1 | cut -d= -f2- | tr -d "\"'")
     CHAT_ID=$(grep -E '^TELEGRAM_CHAT_ID=' "$ENV_FILE" | head -n 1 | cut -d= -f2- | tr -d "\"'")
     if [ -n "${BOT_TOKEN:-}" ] && [ -n "${CHAT_ID:-}" ]; then
-        curl -sS -m 15 -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+        if ! curl -sS -m 15 -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${CHAT_ID}" \
-            --data-urlencode "text=${MSG}" > /dev/null 2>&1 || true
+            --data-urlencode "text=${MSG}" > /dev/null 2>>"$LOG_FILE"; then
+            echo "AVISO: falha ao enviar alerta Telegram em $TS" >> "$LOG_FILE"
+        fi
     fi
 fi
 

@@ -49,7 +49,15 @@ else
 fi
 
 # 3) Symlinks quebrados
-broken_links=$(find /home/armando/.local/bin /home/armando/.hermes/bin /home/armando/.hermes/skills -xtype l 2>/dev/null || true)
+broken_links=""
+for d in /home/armando/.local/bin /home/armando/.hermes/bin /home/armando/.hermes/skills; do
+    if [ ! -d "$d" ]; then
+        add_warn "diretorio ausente: $d"
+        continue
+    fi
+    hits=$(find "$d" -xtype l 2>/dev/null || true)
+    [ -n "$hits" ] && broken_links+="$hits"$'\n'
+done
 if [ -n "$broken_links" ]; then
     add_crit "symlinks quebrados: $(echo "$broken_links" | tr '\n' ' ')"
     log "[FALHA] symlinks quebrados"
@@ -90,7 +98,7 @@ for cfg in \
     /home/armando/.config/opencode/opencode.json
 do
     [ -f "$cfg" ] || continue
-    hit=$(grep -nE "$APOSENTADOS_RE" "$cfg" 2>/dev/null | grep -v '^\s*#' || true)
+    hit=$(grep -nE "$APOSENTADOS_RE" "$cfg" 2>/dev/null | grep -vE '^[0-9]+:\s*#' || true)
     [ -n "$hit" ] && slug_hits+="$cfg: $(echo "$hit" | head -n 2 | tr '\n' ' ') "
 done
 if [ -n "$slug_hits" ]; then
@@ -105,7 +113,7 @@ if [ ! -x "$JEV_BIN" ]; then
     add_crit "jev CLI ausente ou nao executavel: $JEV_BIN"
     log "[FALHA] jev CLI"
 else
-    if jev_out=$("$JEV_BIN" doctor 2>&1); then
+    if jev_out=$("$JEV_BIN" doctor 2>/dev/null); then
         reachable=$(python3 -c 'import json,sys
 try:
     d=json.loads(sys.stdin.read())
@@ -131,31 +139,38 @@ except Exception as e:
 fi
 
 # 7) Docker containers essenciais
+docker_ok=1
 for c in labmaker_frontend labmaker_api labmaker_db; do
     st=$(docker inspect -f '{{.State.Status}}' "$c" 2>/dev/null || echo "missing")
     if [ "$st" != "running" ]; then
+        docker_ok=0
         add_crit "container $c=$st"
         log "[FALHA] container $c=$st"
     fi
 done
-log "[OK] containers docker"
+[ "$docker_ok" -eq 1 ] && log "[OK] containers docker"
 
 # 8) Serviços systemd (sistema e --user)
+systemd_ok=1
 for s in docker cloudflared tailscaled; do
-    st=$(systemctl is-active "$s" 2>/dev/null || echo "inactive")
+    st=$(systemctl is-active "$s" 2>/dev/null || true)
+    st="${st:-inactive}"
     if [ "$st" != "active" ]; then
+        systemd_ok=0
         add_crit "systemd $s=$st"
         log "[FALHA] systemd $s=$st"
     fi
 done
 for u in orbita-control ds-english hermes-gateway; do
-    st=$(systemctl --user is-active "$u" 2>/dev/null || echo "inactive")
+    st=$(systemctl --user is-active "$u" 2>/dev/null || true)
+    st="${st:-inactive}"
     if [ "$st" != "active" ]; then
+        systemd_ok=0
         add_crit "systemd --user $u=$st"
         log "[FALHA] systemd --user $u=$st"
     fi
 done
-log "[OK] servicos systemd"
+[ "$systemd_ok" -eq 1 ] && log "[OK] servicos systemd"
 
 # 9) Git status (informativo, não bloqueia)
 for repo in /home/armando/backend /home/armando/armando-hermes-skills; do

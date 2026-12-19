@@ -13,8 +13,12 @@ if [ -z "$CMD" ]; then
     exit 2
 fi
 
-raw=$("$JEV_BIN" gate check --tool terminal --command "$CMD" --task "$TASK" --policy gate-ask --dry-run 2>&1) || {
-    echo "jev-pre-check erro: $raw" >&2
+err_file=$(mktemp "${TMPDIR:-/home/armando/.hermes/cache/scratch}/jev-pre-check.XXXXXX")
+trap 'rm -f "$err_file"' EXIT
+
+raw=$("$JEV_BIN" gate check --tool terminal --command "$CMD" --task "$TASK" --policy gate-ask --dry-run 2>"$err_file") || {
+    err_txt=$(cat "$err_file" 2>/dev/null || true)
+    echo "jev-pre-check erro: ${raw}${err_txt:+ | stderr: $err_txt}" >&2
     exit 1
 }
 
@@ -23,9 +27,13 @@ import json, sys
 
 try:
     data = json.loads(sys.argv[1])
-except Exception:
-    print(sys.argv[1])
-    sys.exit(0)
+except Exception as e:
+    print(json.dumps({
+        "erro": "json_invalido",
+        "detalhe": sys.argv[1][:400],
+        "excecao": str(e),
+    }, ensure_ascii=False))
+    sys.exit(1)
 
 action = data.get("action") or data.get("decision") or "no_opinion"
 # Traduz ação do JEV para risco/recomendação em português

@@ -1,0 +1,52 @@
+---
+name: revisao-independente
+description: Use when finishing edits. Independent read-only review.
+version: 1.0.0
+---
+
+# Revisão Independente Pós-Tarefa
+
+Ao concluir uma tarefa que **altere** código, scripts, configuração, cron, skills ou infraestrutura, dispare um subagente isolado **antes** de encerrar a entrega. O subagente não viu a conversa, não recebe sua justificativa e atua apenas em modo leitura.
+
+## Quando disparar
+
+- **Obrigatório:** criação ou edição de código, scripts, `config.yaml`, `routing.json`, cron jobs, skills, serviços systemd ou infra.
+- **Pular:** perguntas diretas, diagnósticos/auditorias puramente read-only, resumos de texto ou ajustes triviais de 1 linha sem impacto funcional.
+
+## Qual modelo usar
+
+- **Padrão:** `delegate_task(option="revisor")` (`z-ai/glm-5.3-flash` — mais barato e com cobertura muito superior ao `flash-lite`; reserva: `deepseek/deepseek-v4.1-flash-1214`).
+- **Escalar para `option="arquiteto"` (`google/gemini-helium`):** tarefas pesadas, segurança crítica, migrações de banco, alterações em produção ou mudanças de arquitetura.
+
+## Como montar o pedido ao revisor (sem viés)
+
+Passe **apenas evidência crua** em `context`:
+- Objetivo original do usuário (em 1–2 frases).
+- Lista exata de arquivos criados/alterados.
+- `git diff` / `git show` ou trechos reais modificados.
+- Saídas reais dos comandos de teste executados (com `exit code`).
+
+**Proibido enviar:** sua narrativa de por que escolheu determinada solução, autoelogios ou suposições de que "está tudo certo".
+
+## Checklist mínimo no `goal` do revisor
+
+1. Bugs funcionais, edge cases e caminhos de erro silenciosos.
+2. Coerência entre logs/`print`, `stderr` e `exit code`.
+3. Segredos ou credenciais expostos (arquivos ou logs).
+4. Regressões ou efeitos colaterais fora do escopo pedido.
+5. O que **não** foi testado de verdade (ou está com teste fraco).
+
+## Formato de saída exigido (read-only)
+
+O revisor **nunca** edita, apaga ou faz commit/push. Ele devolve apenas:
+- **Veredito:** `Aprovado` | `Aprovado com ressalvas` | `Reprovado`
+- **Achados:** lista objetiva com `arquivo:linha`, impacto e evidência.
+- **Plano (antes / depois):** correções propostas para aprovação do usuário.
+- **Não verificado:** lacunas reais de teste.
+
+## Fechamento com o usuário
+
+Ao receber o parecer do revisor:
+1. **Confira achados factuais** (ex.: "arquivo não existe", "linha X faz Y", "serviço parado") direto no disco/terminal antes de repassar — modelos baratos podem gerar falsos positivos.
+2. Repasse os achados verificados com honestidade (separando falsos positivos descartados e sem suavizar falhas reais).
+3. Aguarde aprovação explícita antes de aplicar qualquer correção sugerida.
