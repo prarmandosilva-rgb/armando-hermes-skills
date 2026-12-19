@@ -37,7 +37,7 @@ OpenRouter.
   OpenRouter; adicionar `freellmapi` em `custom_providers` e expor a rota
   `executor_free` em `delegation.backends.model_map.options` (`provider: custom`,
   `base_url: http://127.0.0.1:3001/v1`, `model: auto`, com `fallback_providers`
-  para `openrouter:deepseek/deepseek-v4.1-flash-1017`).
+  para `openrouter:deepseek/deepseek-v4.1-flash-1214`).
 - **Nunca colocar `freellmapi` em `~/.hermes/jev/routing.json`**: o plugin
   `hermes-jev` só troca modelo dentro da mesma conexão (`openrouter`), não troca
   de endpoint no meio do turno.
@@ -52,6 +52,6 @@ OpenRouter.
    `jev lane step` + portão determinístico (`tools/qa.sh`, `tsc`, testes).
 3. **Escalonamento após 2 falhas:** se o Nível 0 falhar 2 vezes ou estourar
    escopo, escalar primeiro para o `executor` pago
-   (`deepseek/deepseek-v4.1-flash-1017`).
-4. **Último recurso:** acionar o `arquiteto` (`google/gemini-4-hydrogen`)
+   (`deepseek/deepseek-v4.1-flash-1214`).
+4. **Último recurso:** acionar o `arquiteto` (`google/gemini-helium`)
    apenas em falhas estruturais graves ou diagnóstico complexo.

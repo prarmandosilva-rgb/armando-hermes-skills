@@ -608,7 +608,7 @@ preço variável (router).
 
 A v0.23.4 **tem** suporte nativo a modelos auxiliares por tarefa:
 `auxiliary.<tarefa>.provider` / `.model` no `config.yaml`. O modelo principal
-continua `model.default: deepseek/deepseek-v4.1-flash-1017`. A lista de tarefas
+continua `model.default: deepseek/deepseek-v4.1-flash-1214`. A lista de tarefas
 válidas está nas lições abaixo — `web_extract` e `background_review`, que
 aparecem em comentários do config, **não** existem nesta versão.
 
@@ -619,7 +619,7 @@ Lições que custaram teste real:
 - **`typesafe/jev-1.14` não existe** no catálogo do OpenRouter (476 modelos
   checados). O único typesafe é `typesafe/jev-router`: 1M contexto, multimodal,
   **preço variável** (`pricing.prompt = -1`) porque roteia para outro modelo
-  (testado: escolheu `google/gemini-4-hydrogen`). Não usar como auxiliar
+  (testado: escolheu `google/gemini-helium`). Não usar como auxiliar
   — fatura imprevisível.
 - **`auxiliary.web_extract` não é chave válida na 0.23.4**, embora apareça num
   comentário do config. As tarefas reconhecidas são: `vision`, `compression`,
@@ -1305,7 +1305,7 @@ node de `~/.hermes/tools/node-26.12.1-linux-x64/bin`). Ocupa **412 MB** — medi
 (o pacote `opencode-ai` puxa `opencode-linux-x64` com o binário da plataforma).
 
 Config: `~/.config/opencode/opencode.json` modo **600**, provider `openrouter`, modelo
-`openrouter/deepseek/deepseek-v4.1-flash-1017`. A `apiKey` fica **inline** no arquivo porque
+`openrouter/deepseek/deepseek-v4.1-flash-1214`. A `apiKey` fica **inline** no arquivo porque
 `{env:VAR}` exige exportar a variável — e o guard do Hermes bloqueia extração de credencial
 (`grep`/`cut` de `OPENROUTER_API_KEY` no `.env` cai em hardline). Para mexer na chave: ler o `.env`
 por Python dentro de `execute_code` e reescrever o JSON, sem imprimir o valor.

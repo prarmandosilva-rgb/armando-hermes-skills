@@ -184,7 +184,7 @@ Cada tarefa tem variável própria; o default global é armadilha:
 
 | tarefa | variável | modelo |
 |---|---|---|
-| SD (percurso, aulas) | `SD_MODEL` | raciocínio (`google/gemini-4-hydrogen`) |
+| SD (percurso, aulas) | `SD_MODEL` | raciocínio (`google/gemini-helium`) |
 | trilha anual | `TRILHA_MODEL` | barato (`google/gemini-3.5-flash-lite`) |
 | DEP (relatório de atividade) | `DEP_MODEL` / `DEP_MODEL_FALLBACK` | barato / deepseek flash |
 | teto de saída | `SD_MAX_TOKENS` | 24000 |

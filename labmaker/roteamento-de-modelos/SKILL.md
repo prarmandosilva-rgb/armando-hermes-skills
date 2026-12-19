@@ -37,7 +37,7 @@ Snapshot medido (preço in/out por 1M, muda com o tempo — remedir antes de usa
 | `deepseek/deepseek-v4.1-flash` | 0,05 | 0,48 |
 | `z-ai/glm-5.3` | 0,07 | 1,40 |
 | `google/gemini-3.5-flash-lite` | 0,30 | 2,50 |
-| `google/gemini-4-hydrogen` | 1,50 | 7,50 |
+| `google/gemini-helium` | 1,50 | 7,50 |
 | `anthropic/claude-opus-5.5` | 4,00 | 20,00 |
 
 "Flash-lite" não é sinônimo de barato: o nome sugere leveza, o preço diz outra
@@ -47,8 +47,8 @@ coisa. Escada sã: barato → médio → caro, cada degrau ~5× o anterior.
 
 | tarefa | variável | modelo | por quê |
 |---|---|---|---|
-| SD (raciocínio pedagógico) | `SD_MODEL` | `gemini-4-hydrogen` | precisa de raciocínio; ~US$ 0,12 e 2–4 min por SD |
-| contrato do desenhista (peças + 3D) | `PRANCHA_MODEL` | `gemini-4-hydrogen` | exige noção espacial 3D (flash-lite erra eixo vertical); ~US$ 0,02/prancha, `max_tokens >= 4000` e `reasoning=low` |
+| SD (raciocínio pedagógico) | `SD_MODEL` | `gemini-helium` | precisa de raciocínio; ~US$ 0,12 e 2–4 min por SD |
+| contrato do desenhista (peças + 3D) | `PRANCHA_MODEL` | `gemini-helium` | exige noção espacial 3D (flash-lite erra eixo vertical); ~US$ 0,02/prancha, `max_tokens >= 4000` e `reasoning=low` |
 | trilha anual | `TRILHA_MODEL` | `gemini-3.5-flash-lite` | tarefa de forma, texto curto |
 | DEP | `DEP_MODEL` | `gemini-3.5-flash-lite` | idem |
 | fallback do DEP | `DEP_MODEL_FALLBACK` | `deepseek-v4.1-flash` | rede de segurança |
@@ -168,7 +168,7 @@ diferentes e a autenticação falha).
 {"tiers": {
   "simple": {"general": ["openrouter:deepseek/deepseek-v4.1-flash"]},
   "medium": {"general": ["openrouter:google/gemini-3.5-flash-lite"]},
-  "hard":   {"general": ["openrouter:google/gemini-4-hydrogen"]}
+  "hard":   {"general": ["openrouter:google/gemini-helium"]}
 }}
 ```
 
@@ -185,6 +185,38 @@ descartada.
   vocabulário de outro produto e não é lido.
 
 Template pronto: `templates/routing.json`. Para proxy local de modelos gratuitos (FreeLLMAPI) com OpenCode/Hermes sem tocar no OpenRouter, ver `references/freellmapi.md`.
+
+### `effort` — reasoning.effort dinâmico (ligado em 19/12/2026)
+
+O Jev também escolhe o `reasoning.effort` da chamada, **reusando a nota de
+dificuldade que o roteamento já pagou** (não é 2ª chamada). Bloco no `routing.json`:
+
+```json
+"effort": {
+  "enabled": true,
+  "levels": {"trivial": "low", "routine": "medium", "substantial": "high", "expert": "xhigh"},
+  "models": {"openrouter:google/gemini-helium": ["low", "medium", "high", "xhigh"]}
+}
+```
+
+- `levels` mapeia os 4 buckets de dificuldade (`trivial`/`routine`/`substantial`/`expert`)
+  para um nível de raciocínio. Aceita dict (por bucket) ou lista de 4 posições.
+- **Níveis válidos = `none`/`low`/`medium`/`high`/`xhigh`/`max`.** ⚠️ `minimal`
+  **não existe** no core: se aparecer em `levels`, a tabela inteira é rejeitada e
+  o effort não liga (falha aberta). O bucket `trivial` deve usar `low`, não `minimal`.
+- `models` declara a capacidade por `provider:slug` (a chave do Hermes). Só a
+  **modelo efetiva** daquela chamada recebe effort — se o roteamento baixou o modelo
+  para outro não listado, nenhum effort é injetado (ex.: turns `simple`/`medium` no
+  deepseek/flash-lite não recebem effort).
+- Buckets do tier `hard` herdam piso `high` (`TIER_FLOORS`): hard **nunca** recebe
+  effort abaixo de `high`. Como o helium só serve o tier hard, na prática ele roda
+  em `high`/`xhigh`.
+- ⚠️ **O helium exige raciocínio:** `reasoning_effort:"none"` devolve **HTTP 400**
+  (\"Reasoning is mandatory for this endpoint and cannot be disabled\"). Nunca inclua
+  `none` para o helium. `minimal`/`low`/`medium`/`high`/`xhigh` funcionam.
+- Wire: o plugin grava `reasoning_effort` no topo do payload da chamada chat — que o
+  OpenRouter honra. Effort explícito do usuário **nunca** é sobrescrito.
+- Effort só se aplica com o plugin em `mode=on`; em `shadow` é só observação.
 
 ### `jev doctor` — como ler a saída
 
@@ -268,8 +300,8 @@ zerado não significa nada se o plugin nunca escreveu lá.
   requisição acima de ~100 s é cortada pelo túnel, não pelo backend.
 - **Tier "rápido" caro é pior que não rotear**: paga a pergunta de dificuldade e
   ainda escolhe o modelo errado por preço. "Modelo por tarefa" pode ser confundido com a equipe que constrói o código (agente + subagentes) versus os motores configurados no `.env` que atendem o usuário final em produção. Deixar explícito qual dos dois está sendo escolhido e qual o custo em produção por ação.
-- **Contratos JSON curtos com teto baixo quebram modelos de raciocínio.** Um limite como `max_tokens=1800` é consumido inteiro pelo raciocínio (`reasoning_tokens == max_tokens`, `content` vazio) em modelos como `gemini-4-hydrogen` e `deepseek-v4-pro`. Contratos de peças/esquema precisam de `max_tokens >= 4000` com `LLM_REASONING=low` antes de trocar `PRANCHA_MODEL` para um modelo com raciocínio.
-- **`deepseek/deepseek-v4-pro` reprovado para contrato de desenho:** mesmo com `LLM_REASONING=low` e `max_tokens=4000`, estourou o teto pensando e devolveu vazio em 2/3 casos (19–63 s, até US$ 0,032/chamada). Para desenho estrutural, `gemini-3.5-flash-lite` (~3 s, < US$ 0,001) entrega 3/3 mas erra orientação 3D vertical, enquanto `gemini-4-hydrogen` (~10 s, ~US$ 0,019) acerta a física com teto 4000.
+- **Contratos JSON curtos com teto baixo quebram modelos de raciocínio.** Um limite como `max_tokens=1800` é consumido inteiro pelo raciocínio (`reasoning_tokens == max_tokens`, `content` vazio) em modelos como `gemini-helium` e `deepseek-v4-pro`. Contratos de peças/esquema precisam de `max_tokens >= 4000` com `LLM_REASONING=low` antes de trocar `PRANCHA_MODEL` para um modelo com raciocínio.
+- **`deepseek/deepseek-v4-pro` reprovado para contrato de desenho:** mesmo com `LLM_REASONING=low` e `max_tokens=4000`, estourou o teto pensando e devolveu vazio em 2/3 casos (19–63 s, até US$ 0,032/chamada). Para desenho estrutural, `gemini-3.5-flash-lite` (~3 s, < US$ 0,001) entrega 3/3 mas erra orientação 3D vertical, enquanto `gemini-helium` (~10 s, ~US$ 0,019) acerta a física com teto 4000.
 - **Não prometer economia sem número.** Dizer o custo medido por tarefa
   (milésimos para trilha/DEP, ~US$ 0,12 para SD) em vez de "mais barato".
 - **Sem `usage` capturado, custo é palpite.** O wrapper deve guardar o último

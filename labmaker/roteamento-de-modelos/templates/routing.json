@@ -1,6 +1,6 @@
 {
-  "_nota": "Pools do Jev. Esquema real (jevkit/route.py): tiers simple/medium/hard x especialidade general/coding/writing/research/vision; cada pool e uma lista de 'openrouter:<slug>' e o Jev leva o mais barato do pool. Especialidade nao declarada cai no general do tier. A escada segue o PRECO medido: rotear para baixo tem de custar menos. Nao existe safety_rails nem min_tier_on_risk: palavra de risco e detectada no codigo e eleva a tarefa para medium no minimo.",
-  "tiers": {
+  "_nota": "Pools do Jev. Esquema real (jevkit/route.py): tiers simple/medium/hard x especialidade general/coding/writing/research/vision; cada pool e uma lista de 'openrouter:<slug>' e o Jev leva o mais barato do pool. Especialidade nao declarada cai no general do tier. A escada segue o PRECO medido: rotear para baixo tem de custar menos. Nao existe safety_rails nem min_tier_on_risk: palavra de risco e detectada no codigo e eleva a tarefa para medium no minimo. Bloco 'effort' (jevkit/effort.py): reasoning.effort dinamico por bucket de dificuldade; 'models' declara a capacidade por 'provider:slug'. Buckets do tier hard herdam piso 'high' (TIER_FLOORS)."
+  ,"tiers": {
     "simple": {
       "general": ["openrouter:deepseek/deepseek-v4.1-flash"],
       "coding": ["openrouter:deepseek/deepseek-v4.1-flash"],
@@ -13,9 +13,21 @@
       "vision": ["openrouter:google/gemini-3.5-flash-lite"]
     },
     "hard": {
-      "general": ["openrouter:google/gemini-4-hydrogen"],
-      "coding": ["openrouter:google/gemini-4-hydrogen"],
-      "vision": ["openrouter:google/gemini-4-hydrogen"]
+      "general": ["openrouter:google/gemini-helium"],
+      "coding": ["openrouter:google/gemini-helium"],
+      "vision": ["openrouter:google/gemini-helium"]
+    }
+  },
+  "effort": {
+    "enabled": true,
+    "levels": {
+      "trivial": "low",
+      "routine": "medium",
+      "substantial": "high",
+      "expert": "xhigh"
+    },
+    "models": {
+      "openrouter:google/gemini-helium": ["low", "medium", "high", "xhigh"]
     }
   }
 }

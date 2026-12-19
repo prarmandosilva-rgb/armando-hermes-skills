@@ -23,7 +23,7 @@ que o `npm view dist.unpackedSize` do pacote-base sugere.
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+  "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
   "provider": {"openrouter": {"options": {"apiKey": "<chave>"}}},
   "autoupdate": false,
   "share": "disabled"

@@ -20,8 +20,8 @@ Toda nova automação, script, cron ou perfil de agente criado nesta VPS deve se
      - **Modelo:** `"auto"`
      - **Política de falha:** timeout de `35s` por tentativa com `1` retry (máx. `70s` por item).
    - **Escalonamento pago (OpenRouter):** somente após `2` falhas do `executor_free` ou quando a tarefa exigir raciocínio complexo / risco alto:
-     1. `deepseek-v4.1-flash-1017`
-     2. `google/gemini-4-hydrogen` (ou `opus-5.5` apenas para raciocínio profundo).
+     1. `deepseek-v4.1-flash-1214`
+     2. `google/gemini-helium` (ou `opus-5.5` apenas para raciocínio profundo).
 
 ## 2. Padrão de Segurança e Entrega
 

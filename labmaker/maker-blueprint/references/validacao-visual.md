@@ -29,7 +29,7 @@ for m in d["data"]:
 ```
 
 Expor como `PRANCHA_VISAO_MODEL`. Modelos gratuitos com entrada de imagem
-existem e bastam para este checklist (ex.: `deepseek/deepseek-v4.1-flash-1017`).
+existem e bastam para este checklist (ex.: `deepseek/deepseek-v4.1-flash-1214`).
 Antes de gastar, confirmar que o id aparece com `image` em `input_modalities`.
 
 ## Prompt

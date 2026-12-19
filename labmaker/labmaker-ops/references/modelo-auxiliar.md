@@ -35,7 +35,7 @@ auxiliary:
 - **`typesafe/jev-1.14` não existe** no catálogo do OpenRouter (476 modelos
   conferidos). O único `typesafe` é `jev-router`: 1M contexto, multimodal, preço
   **variável** (`pricing.prompt = -1`) porque roteia para outro modelo — testado
-  escolhendo `google/gemini-4-hydrogen`. Não serve como auxiliar: fatura
+  escolhendo `google/gemini-helium`. Não serve como auxiliar: fatura
   imprevisível.
 - **Testar o modelo antes de confiar no id.** `GET https://openrouter.ai/api/v1/models`
   lista 476 modelos: conferir existência e preço fixo antes de gravar no config;
