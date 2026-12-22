@@ -867,7 +867,7 @@ caso medido de 1 arquivo/+21−8 em 41 s e 9 chamadas. Regra: até ~2 arquivos e
 ~100 linhas, com causa já medida e critério de aceite explícito → subagente;
 acima disso, ou quando o desenho cruza telas/contratos, o custo de eu auditar
 passa o ganho → Cline na máquina do Armando ou **OpenCode headless na VPS**
-(`opencode run`, 412 MB em `~/.local`, OpenRouter): instalação, config 600 com
+(`opencode run`, v2.6.7 ~1,1 GB em `~/.local`, OpenRouter): instalação, config 600 com
 chave literal, flags e armadilhas em `references/executor-cli.md`. Trocar de
 ferramenta por medição, não por impressão.
 
@@ -1298,11 +1298,13 @@ Se o Armando decidir fechar A5 por QA mesmo assim, escrever no diário que a
 aprovação foi **por QA, não por uso em sala** — percentual do MAPA que sobe sem
 evidência de sala contamina todo ciclo seguinte.
 
-## OpenCode CLI na VPS (instalado 29/11/2026)
+## OpenCode CLI na VPS (instalado 29/11/2026 · migrado 1.19.6→2.6.7 em 22/12/2026)
 
 Binário em `~/.local/bin/opencode` (npm global com `--prefix /home/armando/.local`,
-node de `~/.hermes/tools/node-26.12.1-linux-x64/bin`). Ocupa **412 MB** — medido, não estimado
-(o pacote `opencode-ai` puxa `opencode-linux-x64` com o binário da plataforma).
+node de `~/.hermes/tools/node-26.15.1-linux-x64/bin`). Ocupa **~1,1 GB** — medido, não estimado
+(o pacote `@opencode/cli` puxa `@opencode/cli-linux-x64` com o binário da plataforma).
+Instalação exige `--allow-scripts=@opencode/cli` (senão o `postinstall` é bloqueado e o
+binário só responde `Error: @opencode/cli's postinstall script was not run`).
 
 Config: `~/.config/opencode/opencode.json` modo **600**, provider `openrouter`, modelo
 `openrouter/deepseek/deepseek-v4.1-flash-1214`. A `apiKey` fica **inline** no arquivo porque
@@ -1314,19 +1316,22 @@ Uso headless (o que o Hermes faz):
 
 ```bash
 cd ~/labmaker-worktrees/<branch>
-timeout 480 ~/.local/bin/opencode run --print-logs --log-level WARN "$(cat /caminho/tarefa.txt)"
+timeout 480 ~/.local/bin/opencode run --print-logs --log-level warn "$(cat /caminho/tarefa.txt)"
 ```
 
 Regras e armadilhas:
 - Prompt grande vai em **arquivo** e entra por `"$(cat ...)"`; heredoc/inline gigante é bloqueado.
-- `--print-logs --log-level INFO` mostra o que ele realmente fez (read/edit/loop) — use para auditar.
+- `--log-level` na 2.6.7 é **minúsculo** (`warn`, `info`, `debug`); `WARN`/`INFO` maiúsculos
+  abortam com `Invalid value for flag`.
+- `--standalone --print-logs --log-level info` mostra o que ele realmente fez (read/edit/loop) — use para auditar.
+  Os logs de **servidor** (o loop de verdade) só saem com `--standalone`; sem ele o `--print-logs` traz só logs de cliente.
 - Ele **não** tem `pytest` no ambiente: relata a limitação em vez de inventar resultado. O gate é
   sempre do Hermes, em container (`armando-api:deploy-v8.1` + `--env-file .labmaker-test.env`).
 - Rodar dentro de worktree; `pip install` no container cria `.pytest_cache`/`__pycache__` como root e
   o `git worktree remove` falha com *Permission denied* — limpar com
   `docker run --rm -v ~/labmaker-worktrees:/w alpine rm -rf /w/<branch>`.
 - Ciclo completo: worktree → contrato → `opencode run` → `git diff` → gate → commit só com "Aprovado".
-- A/B feito em 29/11 no mesmo teste de Ficha de Frequência: OpenCode +39 linhas / 1 arquivo / passou;
+- A/B feito em 29/11 (*medido na 1.19.6, antes da migração*) no mesmo teste de Ficha de Frequência: OpenCode +39 linhas / 1 arquivo / passou;
   subagente nativo 44,8 s / 13 chamadas / +54 linhas / passou. Qualidade equivalente; OpenCode vê o
   repositório inteiro (LSP, árvore) e não precisa de prompt com contexto colado.
 

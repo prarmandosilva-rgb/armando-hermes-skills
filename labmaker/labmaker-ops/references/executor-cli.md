@@ -6,15 +6,27 @@ Hermes por terminal — sem VS Code e sem copiar/colar prompt.
 ## Instalação (medida)
 
 ```bash
-export PATH=/home/armando/.hermes/tools/node-26.12.1-linux-x64/bin:$PATH
-npm install -g opencode-ai --prefix /home/armando/.local --no-fund --no-audit
-/home/armando/.local/bin/opencode --version   # 1.19.6
+export PATH=/home/armando/.hermes/tools/node-26.15.1-linux-x64/bin:$PATH
+npm install -g @opencode/cli@2.6.7 --prefix /home/armando/.local \
+  --no-fund --no-audit --allow-scripts=@opencode/cli
+/home/armando/.local/bin/opencode --version   # 2.6.7
 ```
 
-Ocupa **412 MB** em `~/.local/lib/node_modules/opencode-ai` — o pacote base tem
-8 KB, mas o binário da plataforma (`opencode-linux-x64`, 215,8 MB descompactado)
-vem junto e o resto é dependência. Cabe nos ~9 GB livres, mas **não** é o tamanho
-que o `npm view dist.unpackedSize` do pacote-base sugere.
+Ocupa **~1,1 GB** em `~/.local/lib/node_modules/@opencode/cli` — o pacote base tem
+9 KB, mas o binário da plataforma (`@opencode/cli-linux-x64`) vem junto e o resto
+é dependência. **Não** é o tamanho que o `npm view dist.unpackedSize` do pacote-base
+sugere. Alternativa de instalação é o instalador oficial (`curl -fsSL https://opencode.ai/install | bash`).
+
+**Histórico de pacote:** a linha 1.x usava o pacote **`opencode-ai`** (parou em
+`1.19.6`; dava falsa impressão de estar atualizado). A linha 2.x usa **`@opencode/cli`**
+(GitHub `anomalyco/opencode`); `2.3.0` saiu 13/11/2026, corrente `2.6.7`.
+
+**Atenção (scripts bloqueados):** npm novo bloqueia `postinstall` por padrão; sem
+`--allow-scripts=@opencode/cli` o binário responde só
+`Error: @opencode/cli's postinstall script was not run`. Reinstale com a flag.
+
+**Atenção (prefixo):** `npm prefix -g` aponta para `~/.hermes/tools/node-*`, então
+`npm i -g` sozinho **não** instala em `~/.local` — sempre passar `--prefix /home/armando/.local`.
 
 ## Configuração
 
@@ -25,10 +37,12 @@ que o `npm view dist.unpackedSize` do pacote-base sugere.
   "$schema": "https://opencode.ai/config.json",
   "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
   "provider": {"openrouter": {"options": {"apiKey": "<chave>"}}},
-  "autoupdate": false,
   "share": "disabled"
 }
 ```
+
+**Nota:** `"autoupdate": false` está **deprecated** no schema 2.x (updates nunca são
+instalados automaticamente) — removido daqui.
 
 Por que literal e não `{env:VAR}`: extrair a chave do `.env` por shell é bloqueado
 pelo guard de credenciais, e sem chave no ambiente a primeira execução **pendura
@@ -42,11 +56,20 @@ uma linha de erro). Escrever o arquivo 600 a partir de um script que lê o `.env
 cd <worktree> && opencode run "$(cat /tmp/task.txt)"
 ```
 
-- `--dir <path>` roda de fora do diretório; `-m provider/modelo` troca o modelo;
-  `--format json` devolve eventos crus; `--print-logs --log-level INFO|DEBUG` é o
-  que mostra a causa de travar; `-c/--session <id>` retoma a conversa.
-- `--standalone` evita o servidor compartilhado (a 1.19.6 **não** tem
-  `opencode service set disabled` — imprime o help).
+- O diretório é **posicional** (`opencode run [<directory>]`): não há `--dir` na
+  2.6.7 (o flag foi removido; `opencode run --dir …` aborta). Na prática: `cd <worktree>`
+  antes de rodar. `-m provider/modelo` troca o modelo (`provider/model#variant`);
+  `--format json` devolve eventos crus.
+- `--standalone --print-logs --log-level <nível>` mostra a causa de travar —
+  os logs de **servidor** (read/edit/loop) só saem com `--standalone`; sem ele o
+  `--print-logs` entrega apenas logs de cliente.
+- `-c/--continue` retoma a **última** sessão (não recebe id); `-s/--session <id>`
+  retoma (ou cria) uma sessão específica.
+- **`--log-level` é minúsculo na 2.6.7** (`all|trace|debug|info|warn|warning|error|fatal|none`).
+  `WARN` maiúsculo (aceito na 1.x) agora **aborta** com `Invalid value for flag`.
+  Ex.: `--log-level warn`.
+- `--standalone` evita o servidor compartilhado; a 2.6.7 **tem** o serviço
+  (`opencode service …`), diferente da 1.19.6 que só imprimia o help.
 - Prompt longo vai em arquivo: inline gigante esbarra no guard de comando do
   gateway.
 - Custo é token do OpenRouter (modelo principal), não assinatura de IDE.
@@ -55,13 +78,15 @@ cd <worktree> && opencode run "$(cat /tmp/task.txt)"
 
 - Roda **no worktree**, com contrato fechado, e passa pelo mesmo
   `labmaker-gate.sh` — o CLI não é portão de qualidade.
-- Ele não tem `pytest` no ambiente: a mensagem "não consegui rodar os testes" é
-  esperada e honesta. Nunca aceitar o auto-relato como gate; rodar a suíte no
-  container.
+- `pytest` **não está no PATH do host/worktree**: a mensagem "não consegui rodar os
+  testes" é esperada e honesta *ali*. A suíte inteira só roda apontada para o
+  container (`armando-api:deploy-v8.1` + `--env-file .labmaker-test.env`). Nunca
+  aceitar o auto-relato como gate; o gate é do auditor.
 - Smoke validado: ler um arquivo de duas variáveis e responder a soma → `42`,
-  exit 0, ~3 s.
+  exit 0, ~3 s *(medido na 1.19.6, antes da migração)*.
 - **Rodar a suíte inteira é possível e ele faz** (não só o arquivo que criou):
-  numa fatia de 5 arquivos ele relatou `789 passed + 2 skipped` e `TSC_OK`, e o
+  numa fatia de 5 arquivos (~8 min, +412/−24, *medido na 1.19.6, antes da migração*)
+  ele relatou `789 passed + 2 skipped` e `TSC_OK`, e o
   meu gate confirmou os mesmos números. Ainda assim o gate é do auditor — o
   relato dele serve para saber onde olhar, não para fechar parecer.
 - **Para gatear o output dele é preciso commitar na branch primeiro.**
