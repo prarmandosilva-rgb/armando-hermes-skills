@@ -21,6 +21,9 @@ SCRATCH_DIR = Path.home() / ".hermes" / "cache" / "scratch"
 JSONL_PATH = SCRATCH_DIR / "logs_matinal.jsonl"
 REPORT_PATH = SCRATCH_DIR / "logs_matinal_report.json"
 TRIAGEM_SCRIPT = Path.home() / ".hermes" / "skills" / "jev" / "jev-triagem-lote" / "scripts" / "triagem_lote.py"
+FREEAPI_CONTAINER = "freellmapi-freellmapi-1"
+FREEAPI_DB = "/app/server/data/freeapi.db"
+RETIRED_LOOKBACK_DAYS = 7
 
 ERR_RE = re.compile(
     r"\b(error|err|exception|traceback|fatal|panic|critical|timeout|timed out|refused|502|503|504|oom|killed|failed)\b",
@@ -74,6 +77,55 @@ def collect_logs() -> tuple[list[dict], list[str]]:
     return items, missing
 
 
+def check_retired_models() -> list[dict]:
+    """Consulta read-only o freeapi.db por modelos ativos com model_not_found recente."""
+    lookback = f"-{int(RETIRED_LOOKBACK_DAYS)} days"
+    js = (
+        "const Database = require('better-sqlite3');"
+        f"const db = new Database({json.dumps(FREEAPI_DB)}, {{ readonly: true }});"
+        "const rows = db.prepare("
+        "\"SELECT ra.platform, ra.model_id, COUNT(*) AS hits, MAX(r.created_at) AS last_at "
+        "FROM request_attempts ra "
+        "JOIN requests r ON ra.request_id = r.id "
+        "JOIN models m ON m.platform = ra.platform AND m.model_id = ra.model_id "
+        "WHERE ra.outcome = 'model_not_found' "
+        "AND m.enabled = 1 "
+        "AND r.created_at >= datetime('now', ?) "
+        "GROUP BY ra.platform, ra.model_id "
+        "ORDER BY last_at DESC\""
+        f").all({json.dumps(lookback)});"
+        "console.log(JSON.stringify(rows));"
+    )
+    try:
+        proc = subprocess.run(
+            ["docker", "exec", FREEAPI_CONTAINER, "node", "-e", js],
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+        if proc.returncode != 0:
+            err = (proc.stderr or proc.stdout or f"rc={proc.returncode}").strip().splitlines()[-1]
+            print(f"checagem de modelos: consulta indisponível ({err})", file=sys.stderr)
+            return []
+        rows = json.loads((proc.stdout or "").strip() or "[]")
+        return rows if isinstance(rows, list) else []
+    except (subprocess.SubprocessError, OSError, json.JSONDecodeError) as exc:
+        print(f"checagem de modelos: consulta indisponível ({type(exc).__name__})", file=sys.stderr)
+        return []
+
+
+def print_retired_models(retired: list[dict]) -> None:
+    if not retired:
+        return
+    print(f"Aviso: {len(retired)} modelo(s) ativo(s) com model_not_found nos últimos {RETIRED_LOOKBACK_DAYS} dias:")
+    for row in retired:
+        plat = row.get("platform", "?")
+        mid = row.get("model_id", "?")
+        hits = row.get("hits", "?")
+        last_at = row.get("last_at", "?")
+        print(f"- [{plat}/{mid}] {hits}x (último: {last_at})")
+
+
 def main() -> int:
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
     items, missing = collect_logs()
@@ -81,6 +133,7 @@ def main() -> int:
     if not items:
         extra = f" (indisponíveis: {', '.join(missing)})" if missing else ""
         print(f"0 alertas críticos{extra}")
+        print_retired_models(check_retired_models())
         return 0
 
     with JSONL_PATH.open("w", encoding="utf-8") as fh:
@@ -124,6 +177,7 @@ def main() -> int:
 
     if not criticos:
         print(f"0 alertas críticos ({len(items)} suspeitos filtrados pelo Jev)")
+        print_retired_models(check_retired_models())
         return 0
 
     print(f"{len(criticos)} alerta(s) crítico(s):")
@@ -137,6 +191,7 @@ def main() -> int:
             print(f"- [{cont} sev {sev}] {diag} | ação: {acao}")
         else:
             print(f"- [{cont} sev {sev}] {diag}")
+    print_retired_models(check_retired_models())
     return 0
 
 

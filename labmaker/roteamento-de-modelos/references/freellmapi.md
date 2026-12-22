@@ -55,3 +55,24 @@ OpenRouter.
    (`deepseek/deepseek-v4.1-flash-1214`).
 4. **Último recurso:** acionar o `arquiteto` (`google/gemini-helium`)
    apenas em falhas estruturais graves ou diagnóstico complexo.
+
+## Diagnóstico read-only de modelos descontinuados (`freeapi.db`)
+
+- O catálogo e a saúde ficam em `/app/server/data/freeapi.db` dentro do
+  container `freellmapi-freellmapi-1`. Abrir sempre com `{ readonly: true }` via
+  `docker exec freellmapi-freellmapi-1 node -e "..."` (`better-sqlite3`).
+- Em SQLite via `better-sqlite3`, literais de texto exigem **aspas simples**
+  (`'...'`); aspas duplas são tratadas como nome de coluna.
+- `request_attempts` **não tem `created_at`**: para filtrar por janela de tempo,
+  faça `JOIN requests r ON ra.request_id = r.id` e filtre em `r.created_at`.
+- Cruzar sempre `ra.outcome = 'model_not_found'` com `models.enabled = 1`
+  (`platform`, `model_id`) antes de agir: erros transitórios de `/models`,
+  timeout ou 503 **não** significam descontinuação e não justificam desativar
+  modelos automaticamente.
+- O FreeLLMAPI já mantém estado próprio de aposentadoria em `settings`
+  (`catalog_applied_version`, `catalog_applied_json`, `catalog_last_error`),
+  `catalog_model_tombstones`, `model_probe_status` e
+  `profile_models.disabled_by_retirement`.
+- Ao adicionar checagem read-only ao script matinal (`triar_logs_matinal.py`),
+  manter `exit 0` em ausência de achados ou erro transitório de consulta, para
+  não disparar falsos alarmes nos chamadores (ex.: `pos-manutencao-check.sh`).
