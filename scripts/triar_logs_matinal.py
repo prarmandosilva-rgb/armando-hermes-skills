@@ -7,6 +7,7 @@ import json
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 CONTAINERS = [
@@ -176,7 +177,9 @@ def main() -> int:
     ]
 
     if not criticos:
-        print(f"0 alertas críticos ({len(items)} suspeitos filtrados pelo Jev)")
+        por_container = Counter(row["container"] for row in items)
+        detalhe = ", ".join(f"{cont}: {n}" for cont, n in por_container.most_common())
+        print(f"0 alertas críticos ({len(items)} suspeitos filtrados pelo Jev — {detalhe})")
         print_retired_models(check_retired_models())
         return 0
 
