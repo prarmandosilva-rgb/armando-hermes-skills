@@ -34,8 +34,9 @@ Snapshot medido (preço in/out por 1M, muda com o tempo — remedir antes de usa
 
 | modelo | in | out |
 |---|---|---|
-| `deepseek/deepseek-v4.1-flash` | 0,05 | 0,48 |
+| `mistralai/mistral-5-nano` | 0,042 | 0,12 |
 | `z-ai/glm-5.3` | 0,07 | 1,40 |
+| `deepseek/deepseek-v4.1-flash` | 0,13 | 0,59 |
 | `google/gemini-3.5-flash-lite` | 0,30 | 2,50 |
 | `google/gemini-helium` | 1,50 | 7,50 |
 | `anthropic/claude-opus-5.5` | 4,00 | 20,00 |
@@ -211,9 +212,8 @@ dificuldade que o roteamento já pagou** (não é 2ª chamada). Bloco no `routin
 - Buckets do tier `hard` herdam piso `high` (`TIER_FLOORS`): hard **nunca** recebe
   effort abaixo de `high`. Como o helium só serve o tier hard, na prática ele roda
   em `high`/`xhigh`.
-- ⚠️ **O helium exige raciocínio:** `reasoning_effort:"none"` devolve **HTTP 400**
-  (\"Reasoning is mandatory for this endpoint and cannot be disabled\"). Nunca inclua
-  `none` para o helium. `minimal`/`low`/`medium`/`high`/`xhigh` funcionam.
+- ⚠️ **Modelos de raciocínio obrigatório rejeitam `none`:** tanto `google/gemini-helium` quanto `mistralai/mistral-5-nano` devolvem **HTTP 400** (`"Reasoning is mandatory for this endpoint and cannot be disabled"`) para `effort: "none"`. Sempre teste `none`/`low`/`medium`/`high`/`xhigh` via chamada trivial ao OpenRouter antes de declarar um modelo em `effort.models`; `mistral-5-nano` e `helium` aceitam `low`/`medium`/`high`/`xhigh`.
+- **Declare modelos de raciocínio usados em `simple` em `effort.models`:** sem a entrada, o plugin não injeta clamp e o modelo usa o default do endpoint, podendo gastar milhares de tokens de raciocínio em tarefas triviais. Com `trivial: "low"`, o clamp evita desperdício sem disparar 400.
 - Wire: o plugin grava `reasoning_effort` no topo do payload da chamada chat — que o
   OpenRouter honra. Effort explícito do usuário **nunca** é sobrescrito.
 - Effort só se aplica com o plugin em `mode=on`; em `shadow` é só observação.

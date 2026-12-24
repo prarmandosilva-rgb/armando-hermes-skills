@@ -41,8 +41,9 @@ dele.
    Quando dividir em backend (rodada 1) e frontend (rodada 2), proibir
    explicitamente cada rodada de tocar a outra camada (`frontend/*` na 1,
    `app/*` na 2) e só disparar a rodada 2 após a 1 terminar.
-3. **Rodar headless** no diretório do worktree:
-   `opencode run --print-logs "Implemente EXATAMENTE a spec em .spec/SPEC.md …"`
+3. **Rodar headless** no diretório do worktree (`cd <worktree>`):
+   `opencode run --standalone --print-logs --log-level warn "Implemente EXATAMENTE a spec em .spec/SPEC.md …"`
+   `--standalone` é obrigatório para ver logs de **servidor** (read/edit/loop) no stderr; sem ele `--print-logs` só entrega logs de cliente.
    Runs longos (>10 min) em background com `notify=True`; não bloquear a conversa.
 4. **Verificar você mesmo** (o relatório do agente não é prova):
    `git diff --stat`, revisão dos arquivos-chave, testes no ambiente do projeto
@@ -117,6 +118,7 @@ contamina as capturas seguintes.
 
 ## Pitfalls
 
+- **Flags do CLI 2.x (`@opencode/cli`):** não há `--dir` em `opencode run` (o diretório é posicional no top-level; na prática, faça `cd <worktree>` antes). `-c/--continue` retoma a última sessão sem id; `-s/--session <id>` retoma (ou cria) uma sessão específica. `--log-level` exige valor minúsculo (`warn`, `info`, `debug`…); maiúsculo aborta. Ao instalar/atualizar via npm, passar `--allow-scripts=@opencode/cli` para rodar o `postinstall` do binário.
 - **O agente não lê fora do diretório do projeto.** Pedido de leitura de um
   caminho externo (ex.: spec em `~/.hermes/cache/scratch` ou `~/briefings/`) é
   auto-rejeitado pela permissão `external_directory` e a run morre sem fazer

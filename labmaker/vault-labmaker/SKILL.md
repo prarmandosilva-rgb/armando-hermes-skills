@@ -89,6 +89,7 @@ não existe no Python do host nem no runtime do Hermes: rode
 --env-file /home/armando/backend/.env -e POSTGRES_HOST=labmaker_db -w /app armando-api:deploy-v8.1
 python /opt/vault/indexar.py /vault`. O `.env` do backend **não** traz `DATABASE_URL` (o compose
 injeta) — por isso o `-e POSTGRES_HOST` e a montagem da rede `armando_default`.
+- **Nunca escreva "agora faz X" ou "implementado" sem conferir o código no working tree e no `HEAD`.** Nota de decisão gravada antes do código existir vira contradição silenciosa (busca semântica devolve a nota como verdade). Se a mudança ainda não entrou no código, registre como **proposta/pendente** e atualize a nota só após o commit.
 - **Nunca escreva segredos** (`OPENROUTER_API_KEY`, senhas, tokens) no vault — ele é versionável e vai para
   git (trava de segurança da `arquitetura-padrao-vps`).
 
