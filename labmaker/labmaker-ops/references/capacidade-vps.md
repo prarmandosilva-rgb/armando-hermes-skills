@@ -81,11 +81,25 @@ impostos.
 
 ## 4. Se for migrar — checklist de janela
 
-1. `pg_dump` do `labmaker_db` + cópia de volumes e do `.env` (nunca versionado).
-2. Inventário: `docker compose config`, nomes de volume, rede `armando_default`.
-3. Destino: Docker + compose, mesma versão de imagem (tags anotadas), `.env`
+1. **Acesso sem senha no chat:** usar chave SSH temporária dedicada à migração
+   (nunca colar credencial administrativa no chat) e revogá-la ao concluir o
+   cutover.
+2. **Base antes da proteção de rede:** configurar timezone, pacotes base, swap
+   (ex.: 2 GB mesmo em host de 8 GB para absorver picos) e usuário operacional
+   com `loginctl enable-linger`. Só ativar firewall e endurecer acesso remoto
+   mantendo a sessão de console web aberta como escape até validar o novo login.
+   - Se o acesso remoto passar a dar timeout enquanto ICMP responde, comparar
+     RTT e TTL com a medição inicial (salto de RTT com queda de TTL indica
+     troca de rota ou filtro de borda/DDoS) e conferir no console local:
+     `systemctl is-active ssh; ss -tlnp | grep :22; ufw status; fail2ban-client status sshd`.
+3. `pg_dump` do `labmaker_db` + cópia de volumes e do `.env` (nunca versionado).
+4. Inventário: `docker compose config`, nomes de volume, rede `armando_default`.
+5. Destino: Docker + compose, mesma versão de imagem (tags anotadas), `.env`
    com os mesmos valores, DNS/Cloudflare Tunnel reapontado.
-4. Subir, `readiness: ready`, rodar o roteiro de QA mobile na porta 3000 e só
+6. Subir, `readiness: ready`, rodar o roteiro de QA mobile na porta 3000 e só
    então desligar a origem.
-5. Manter a origem ligada por alguns dias como rollback (custa pouco e salva o
+   - Se o Hermes também migrar: atualizar `webapp.public_url`, reconfigurar
+     `tailscale serve` para o novo hostname e **trocar a URL do servidor no app
+     mobile** (URL antiga apontando para gateway parado devolve `HTTP 502`).
+7. Manter a origem ligada por alguns dias como rollback (custa pouco e salva o
    fim de semana).
