@@ -109,6 +109,10 @@ else
 fi
 
 # 6) Jev doctor
+if [ -z "${OPENROUTER_API_KEY:-}" ] && [ -f /home/armando/.hermes/.env ]; then
+    OPENROUTER_API_KEY="$(grep -E '^OPENROUTER_API_KEY=' /home/armando/.hermes/.env | tail -n1 | cut -d= -f2- | tr -d '\r' || true)"
+    [ -n "$OPENROUTER_API_KEY" ] && export OPENROUTER_API_KEY
+fi
 if [ ! -x "$JEV_BIN" ]; then
     add_crit "jev CLI ausente ou nao executavel: $JEV_BIN"
     log "[FALHA] jev CLI"

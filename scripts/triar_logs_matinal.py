@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -127,6 +128,20 @@ def print_retired_models(retired: list[dict]) -> None:
         print(f"- [{plat}/{mid}] {hits}x (último: {last_at})")
 
 
+def build_env_with_openrouter() -> dict[str, str]:
+    env = os.environ.copy()
+    if env.get("OPENROUTER_API_KEY"):
+        return env
+    env_file = Path.home() / ".hermes" / ".env"
+    if env_file.is_file():
+        for line in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.startswith("OPENROUTER_API_KEY="):
+                val = line.split("=", 1)[1].strip()
+                if val:
+                    env["OPENROUTER_API_KEY"] = val
+    return env
+
+
 def main() -> int:
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
     items, missing = collect_logs()
@@ -160,6 +175,7 @@ def main() -> int:
         text=True,
         capture_output=True,
         timeout=300,
+        env=build_env_with_openrouter(),
     )
     if proc.returncode != 0:
         err = (proc.stderr or proc.stdout or "erro desconhecido").strip().splitlines()[-1]
