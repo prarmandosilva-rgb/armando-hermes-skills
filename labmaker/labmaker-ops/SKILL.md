@@ -400,11 +400,11 @@ oficial `DeusData/codebase-memory-mcp`, asset `linux-amd64`, sha256 conferido
 contra `checksums.txt`). Binário nativo de 317 MB; índice em
 `~/.cache/codebase-memory-mcp/`.
 
-**Projeto indexado:** `home-armando-labmaker` → raiz `/home/armando/backend`,
-branch `deploy-v8.1`. Escala do grafo: 2.841 nós / 9.631 arestas — 146 arquivos,
-1.012 funções, 44 métodos, 43 classes. Excluídos por design: `.venv`,
-`.pytest_cache`, `scripts`, `docs`, `publico_mapa`. `frontend/nginx.conf` não
-parseia (esperado, não é código).
+**Projeto indexado:** `home-armando-backend` → raiz `/home/armando/backend`,
+branch `main` (anteriormente `home-armando-labmaker` / `deploy-v8.1`). Escala
+atual do grafo (v0.13.0, 26/12/2026): 8.579 nós / 22.861 arestas. Excluídos por
+design: `.venv`, `.pytest_cache`, `scripts`, `docs`, `publico_mapa`.
+`frontend/nginx.conf` não parseia (esperado, não é código).
 
 **Regra de uso:** consultar o grafo ANTES de ler arquivo ou de propor plano ao
 Cline. Pergunta estrutural (quem chama X, o que quebra se mudar Y, onde está o
@@ -682,7 +682,7 @@ POSTGRES_USER. Antes do build, `docker tag` das imagens **em execução**
 da imagem do frontend; a `api` continua no ID anterior e isso é o esperado —
 rebuilar a api por um CSS obriga um rollback de duas peças para um risco de uma.
 
-**Merge de branch paralela em `deploy-v8.1` pede árvore limpa e `--no-ff`.** Produção
+**Merge de branch paralela em `main` pede árvore limpa e `--no-ff`.** Produção
 acumula commits próprios (correções feitas direto no tree principal enquanto a branch
 crescia à parte), então `git merge --ff-only <branch>` aborta com *Not possible to
 fast-forward* e nada entra. Antes do merge, commite o que **já está rodando** sem registro
@@ -737,17 +737,16 @@ containers `-d` retornam na hora e a criação passa.
 GIT_SSH_COMMAND='ssh -i ~/.ssh/labmaker_deploy -o IdentitiesOnly=yes' git push origin HEAD:main
 ```
 
-- **São DOIS ramos no remoto, e o rastreado é `deploy-v8.1`, não `main`.** Push tem de ir
-  para os dois, senão um deles fica velho e a próxima sessão lê divergência onde só havia
-  ramo esquecido:
+- **A branch ativa é `main` (anteriormente `deploy-v8.1`).** Em 21/12/2026 `main` e
+  `origin/main` estavam à frente (`a21f128`) enquanto `origin/deploy-v8.1` permanecia como
+  branch legada (`fc19e3f`). Sempre confira qual branch está ativa antes do push:
 
 ```bash
 cd /home/armando/backend
 git status -sb          # OBRIGATÓRIO antes de qualquer push: qual ramo e quantos à frente/atrás
 GIT_SSH_COMMAND='ssh -i ~/.ssh/labmaker_deploy -o IdentitiesOnly=yes' git push origin HEAD:main
-GIT_SSH_COMMAND='ssh -i ~/.ssh/labmaker_deploy -o IdentitiesOnly=yes' git push origin HEAD:deploy-v8.1
-git fetch origin && git rev-parse --short HEAD origin/main origin/deploy-v8.1   # os três iguais
-git rev-list --left-right --count HEAD...origin/deploy-v8.1                    # esperado: 0  0
+git fetch origin && git rev-parse --short HEAD origin/main   # os dois iguais
+git rev-list --left-right --count HEAD...origin/main         # esperado: 0  0
 ```
 
   Roteiro canônico (o que consultar antes de empurrar): `docs/OPERACAO.md`.
@@ -781,7 +780,7 @@ imediatamente anterior, nunca permissão permanente:
 | Palavra | Autoriza |
 |---|---|
 | `Aprovado` | executar o plano: editar na branch, rodar gates, auditar visualmente. **Não** autoriza commit, push nem deploy |
-| `Aprovado commit` | commit na branch + fast-forward para `deploy-v8.1` |
+| `Aprovado commit` | commit na branch + fast-forward para `main` |
 | `Aprovado push` | `git push` |
 | `Aprovado deploy` | build + tag de rollback + `up -d --no-deps` |
 
@@ -797,7 +796,7 @@ Fluxo verificado:
    `node:20-alpine`, pytest no `labmaker_test`, build opcional — nunca deploy/push.
    O gate recebe **nome de branch**, então as mudanças precisam estar commitadas
    nela (commit local, sem push) e a branch precisa estar livre no tree principal:
-   `git checkout deploy-v8.1` antes de chamar. Diga no parecer que esse commit
+   `git checkout main` antes de chamar. Diga no parecer que esse commit
    existe — omitir transforma "nada commitado" em informação falsa.
 4. QA visual na 3100 (seção acima) quando o diff toca interface
 5. parecer com `git diff --stat` + saída dos gates + PNG; **só então** pedir
@@ -812,7 +811,7 @@ Pitfalls que quebraram o gate na primeira versão:
 - **A branch em teste não pode estar checada no worktree principal.**
   `git worktree add -b <branch>` (no tree de `/home/armando/backend`) ainda
   funciona, mas o gate só abre o worktree se a branch estiver livre: se você
-  criou os commits checando a branch ali, `git checkout deploy-v8.1` antes de
+  criou os commits checando a branch ali, `git checkout main` antes de
   chamar `labmaker-gate.sh`, senão o gate morre em silêncio (exit 1, saída
   vazia) e deixa um worktree órfão para trás — limpar com `git worktree remove
   --force` antes de repetir.
@@ -823,7 +822,7 @@ Pitfalls que quebraram o gate na primeira versão:
 - **Commit DENTRO do worktree antes de removê-lo — e antes do gate.** O gate abre o worktree a partir da **branch**, não do diretório: alteração não commitada some quando o diretório é apagado e o gate testa o HEAD antigo da branch, devolvendo `pytest: OK` com a contagem antiga (sinal: o total de testes não cresce depois de você adicionar testes). Sequência segura: editar → rodar o alvo → `git add -A && git commit` → remover/limpar worktree → gate. Se o número de testes não subiu, a branch não tem a sua fatia.
 - **Worktree JÁ existente não é ressincronizado pelo gate.** O gate só cria o worktree quando `$WT/.git` não existe; commit novo na branch com o diretório parado num sha antigo faz o gate testar **código velho** e devolver `REPROVADO` num teste que passa isolado. Antes de chamar, conferir `git -C $WT log --oneline -1` contra `git rev-parse --short <branch>` e repontar (`git -C $WT checkout -B <branch> <sha>`); sintoma clássico: o mesmo teste verde no run isolado e vermelho no gate, sempre o mesmo.
 - **Decisão de produto que remove um bloco gera suíte vermelha em testes que codificam o contrato antigo.** Não "conserte" o código para o teste passar: (a) teste de rota que cobra o bloco removido → repontar para onde a função ainda vive (ex.: a folha avulsa `?formato=folha&tipo=equipes`) ou reescrever para o contrato novo;  (b) teste puramente obsoleto → remover com um comentário dizendo o que substituiu, nunca em silêncio; (c) no fim, dizer no parecer quantos testes foram removidos e por quê. Recorte por índice é o que quebra primeiro: `html[html.index("bloco A"):html.index("bloco B")]` estoura `ValueError: substring not found` quando B deixa de existir — troque por asserção de substring/contagem do bloco novo, não por outro `index()`.
-- **Fatia nova se ramifica da fatia anterior, não de `deploy-v8.1`.** Trabalho em
+- **Fatia nova se ramifica da fatia anterior, não de `main`.** Trabalho em
   slices (backend → UI) gera commits dependentes: uma branch de UI criada no HEAD
   publicado não tem as rotas/testes do slice anterior, e o gate devolve `TSC_OK`
   seguido de `REPROVADO` porque o arquivo de teste **não existe** ali. Crie a
@@ -837,6 +836,10 @@ Pitfalls que quebraram o gate na primeira versão:
   qualquer escrita; se for `main` (ou `deploy-v8.1`), crie a branch primeiro. Worktree órfão
   do gate também trava `git branch -d` ("used by worktree") — `git worktree remove
   --force` e depois `git worktree prune`.
+- **Não faça replace cego de `deploy-v8.1` por `main` em docs/skills.** A branch ativa
+  do git é `main`, mas `deploy-v8.1` continua existindo como branch antiga no remoto e
+  como tag ativa da imagem Docker (`armando-api:deploy-v8.1`) — trocar tudo sem separar
+  referência de git de referência de Docker quebra comandos de runbook e gate.
 - **Filho não pergunta nada.** Contrato vago = execução errada silenciosa;
   proibir `git add/commit/push`, `docker` e edição fora do worktree no próprio
   prompt, e conferir `git log`/`git status` da branch antes de aceitar.

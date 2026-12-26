@@ -21,7 +21,7 @@ deploy, com os mesmos números que estão na VPS.
 3. `bash scripts/healthcheck.sh --save` (snapshot final).
 4. Commit das docs → pegar o hash → segundo commit preenchendo hash → push.
 5. Conferir `git status --short` vazio e `git rev-list --left-right --count
-   origin/deploy-v8.1...HEAD` = `0 0`.
+   origin/main...HEAD` = `0 0`.
 
 ## Hash-fill em dois tempos
 
