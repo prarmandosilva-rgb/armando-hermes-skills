@@ -62,3 +62,7 @@ de contexto, `trace_path`. Quase nunca é preciso `read_file` num arquivo inteir
 - **Confiar no grafo para escrever código** — o grafo **localiza**; a verdade de
   conteúdo continua sendo o arquivo no worktree. Editar sempre no worktree, nunca
   no `backend/` de produção.
+- **Superestimar cobertura pelo `status: ready`** — `index_status` também reporta
+  `not_indexed`, `unresolved_calls`, `watch`, `cross_repo` e `doc_links` além de
+  `parse_partial`/`parse_unusable`. Confira esses campos antes de afirmar que um
+  símbolo ou chamada não existe; com `watch: false`, o índice não atualiza sozinho.

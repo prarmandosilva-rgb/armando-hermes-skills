@@ -24,7 +24,7 @@ Passe **apenas evidência crua** em `context`:
 - Objetivo original do usuário (em 1–2 frases).
 - Lista exata de arquivos criados/alterados.
 - `git diff` / `git show` ou trechos reais modificados.
-- Saídas reais dos comandos de teste executados (com `exit code`).
+- Saídas reais dos comandos de teste executados (com `exit code` e escopo exato — ex.: `git diff --check -- <arquivo>`, sem generalizar como checagem global se o repo tiver `M` preexistentes).
 
 **Proibido enviar:** sua narrativa de por que escolheu determinada solução, autoelogios ou suposições de que "está tudo certo".
 
@@ -50,3 +50,4 @@ Ao receber o parecer do revisor:
 1. **Confira achados factuais** (ex.: "arquivo não existe", "linha X faz Y", "serviço parado") direto no disco/terminal antes de repassar — modelos baratos podem gerar falsos positivos.
 2. Repasse os achados verificados com honestidade (separando falsos positivos descartados e sem suavizar falhas reais).
 3. Aguarde aprovação explícita antes de aplicar qualquer correção sugerida.
+4. **Push após retorno assíncrono:** o turno aberto pelo callback de uma delegação em background é tratado como *unattended* e bloqueia `git push` na branch padrão (`main`/`master`). Se já houver aprovação, faça apenas o commit local, **não** contorne o bloqueio e peça um turno direto do usuário para executar o push.
