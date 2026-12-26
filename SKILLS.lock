@@ -21,33 +21,43 @@ que faz o agente carregar a skill certa sem o professor pedir. Por isso:
   corpos. Quem carrega tudo "por garantia" paga caro sem necessidade.
 
 agent-reach	upstream	alcance/agent-reach	-	36059a3cfff9	github.com/Panniantong/Agent-Reach
-browser-use	upstream	alcance/browser-use	-	8f7ed871f01a	hermes builtin / playwright
+browser-use	upstream	alcance/browser-use	-	531936aee371	hermes builtin / playwright
 arquivos-de-producao	propria	comportamento/arquivos-de-producao	1.0.0	768df6a1336a	labmaker
 karpathy-rules	upstream	comportamento/karpathy-rules	-	7aae94a827d8	propria (regras de codigo)
-opencode	propria	comportamento/opencode	1.0.0	aef23bbddb32	hermes/opencode
+opencode	propria	comportamento/opencode	1.0.0	3d28c75d3024	hermes/opencode
+revisao-independente	propria	comportamento/revisao-independente	1.0.0	ffacdfe156f4	vps
 superpowers	upstream	comportamento/superpowers	-	aa190463a647	obra/superpowers
-arquitetura-padrao-vps	propria	core/arquitetura-padrao-vps	1.0.0	9791350e9770	vps
+arquitetura-padrao-vps	propria	core/arquitetura-padrao-vps	1.0.0	ede1adc30f97	vps
+remotion-best-practices	upstream	creative/remotion-best-practices	4.0.550	78467079025c	remotion-dev/skills
+remotion-captions	upstream	creative/remotion-captions	4.0.550	85dba68d98cc	remotion-dev/skills
+remotion-create	upstream	creative/remotion-create	4.0.550	f1a0220537d1	remotion-dev/skills
+remotion-markup	upstream	creative/remotion-markup	4.0.550	026163f532aa	remotion-dev/skills
+remotion-multimedia	upstream	creative/remotion-multimedia	4.0.550	92b876954def	remotion-dev/skills
+remotion-render	upstream	creative/remotion-render	4.0.550	b49eb3c4838f	remotion-dev/skills
 caveman	propria	custo/caveman	-	415d43518f2b	labmaker
-codebase-memory	propria	custo/codebase-memory	1.0.0	3443362e8d06	labmaker
+codebase-memory	propria	custo/codebase-memory	1.0.0	6fc94af1278a	labmaker
 defuddle	propria	custo/defuddle	-	998901ffe23b	labmaker
 addy-osmani-skills	upstream	entrega/addy-osmani-skills	-	63eb3857ffda	upstream
+anatomy	upstream	entrega/anatomy	-	3423ada45a05	github.com/wheresryan22/anatomy
 awesome-design-md	upstream	entrega/awesome-design-md	-	aea2b056f50c	upstream
-humanizer	upstream	entrega/humanizer	4.0.0	c53e3aac0262	propria (voz humana)
+diagram-review	upstream	entrega/diagram-review	-	f50861b0051f	github.com/wheresryan22
+humanizer	upstream	entrega/humanizer	4.0.0	23430ac4addd	propria (voz humana)
+illustration-draw	upstream	entrega/illustration-draw	-	19a53316b728	github.com/wheresryan22
 marketing-skills	upstream	entrega/marketing-skills	-	6dede3b6eea1	upstream
-json-canvas	upstream	entrega/obsidian-skills/json-canvas	1.0.0	b3fcfe62efe1	obsidian-skills
-knap	upstream	entrega/obsidian-skills/knap	-	252d2146d9ac	obsidian-skills
-obsidian-bases	upstream	entrega/obsidian-skills/obsidian-bases	1.0.0	19ec6adcdafa	obsidian-skills
+json-canvas	upstream	entrega/obsidian-skills/json-canvas	1.0.0	c04ef4e66d4e	obsidian-skills
+knap	upstream	entrega/obsidian-skills/knap	-	a5c0ab1137fa	obsidian-skills
+obsidian-bases	upstream	entrega/obsidian-skills/obsidian-bases	1.0.0	48d36da5ca24	obsidian-skills
 obsidian-cli	upstream	entrega/obsidian-skills/obsidian-cli	-	28f66289b1cf	obsidian-skills
 obsidian-headless	upstream	entrega/obsidian-skills/obsidian-headless	-	8359512f18a6	obsidian-skills
-obsidian-markdown	upstream	entrega/obsidian-skills/obsidian-markdown	1.0.0	b68cb246c26f	obsidian-skills
+obsidian-markdown	upstream	entrega/obsidian-skills/obsidian-markdown	1.0.0	8ca70489ba94	obsidian-skills
 jev-triagem-lote	propria	jev/jev-triagem-lote	1.0.0	4f69a78977d2	vps
-labmaker-artefato	propria	labmaker/labmaker-artefato	1.0.0	d193c26162e7	labmaker
 desenho-por-contrato	propria	labmaker/desenho-por-contrato	1.0.0	a210013e5263	labmaker
-labmaker-ops	propria	labmaker/labmaker-ops	1.0.0	8013c4a3a976	labmaker
+labmaker-artefato	propria	labmaker/labmaker-artefato	1.0.0	d193c26162e7	labmaker
+labmaker-ops	propria	labmaker/labmaker-ops	1.0.0	fad64364b81d	labmaker
 labmaker-portal-ui	propria	labmaker/labmaker-portal-ui	1.0.0	f69f0eeae79c	labmaker
 labmaker-sd	propria	labmaker/labmaker-sd	1.1.0	c08c2346339f	labmaker
 maker-blueprint	propria	labmaker/maker-blueprint	1.0.0	5f2d0081ae70	labmaker
 prancha-maker	propria	labmaker/prancha-maker	1.0.0	2531045432f3	labmaker
-roteamento-de-modelos	propria	labmaker/roteamento-de-modelos	1.0.0	b5d31a702ea1	labmaker
-vault-labmaker	propria	labmaker/vault-labmaker	1.0.0	3b3f2894f8e3	labmaker
+roteamento-de-modelos	propria	labmaker/roteamento-de-modelos	1.0.0	607ebb9a67b9	labmaker
+vault-labmaker	propria	labmaker/vault-labmaker	1.0.0	4f8e6bd34a61	labmaker
 saude-cotacao	propria	saude/saude-cotacao	1.0.0	67fbec641194	saude
