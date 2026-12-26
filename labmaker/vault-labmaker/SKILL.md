@@ -52,7 +52,7 @@ com palavra exata. Filtre por tipo quando souber: `--tipo decisao|fonte|componen
 
 Só depois de uma decisão nova ou de uma fonte nova — não a cada conversa.
 
-1. Escolha a pasta pelo tipo: `10-fontes`, `20-decisoes`, `30-componentes`, `40-operacao`, `00-inbox`.
+1. Escolha a pasta pelo tipo: `10-fontes`, `20-decisoes`, `30-componentes`, `40-operacao`, `50-pesquisas` (saída de pesquisa não verificada, sempre `confiavel: false`), `00-inbox`.
 2. Título em **frase** (`Ficha de frequência sai do documento de apoio`), não em categoria.
 3. Frontmatter obrigatório: `tipo`, `data`, `fonte`, `tags`. Sem `fonte`, a nota não vale.
 4. Registre o **porquê**, não só o quê. Decisão sem motivo vira capricho na próxima sessão.
@@ -103,5 +103,4 @@ Obsidian: skill `obsidian`. Aqui fica só o conhecimento do projeto e a busca de
 O tamanho do vault muda a cada decisão nova — não confie em número escrito à mão. Meça pelo
 banco quando precisar citar:
 `docker exec labmaker_db psql -U admin -d labmaker_db -At -c "select count(*) from lab.vault_nota; select count(*) from lab.vault_trecho;"`.
-Cron `20 4 * * *` reindexa diariamente; o vault ainda não é repositório git — quando virar, o git
-passa a ser a origem e o Obsidian do desktop dá `git pull`.
+Cron `20 4 * * *` reindexa diariamente; o vault é um repositório git (`origin git@github-vault:prarmandosilva-rgb/vault-labmaker.git`, alias `github-vault` em `~/.ssh/config` com `~/.ssh/vault_labmaker_deploy`).

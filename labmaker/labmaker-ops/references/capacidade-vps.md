@@ -96,10 +96,30 @@ impostos.
 4. Inventário: `docker compose config`, nomes de volume, rede `armando_default`.
 5. Destino: Docker + compose, mesma versão de imagem (tags anotadas), `.env`
    com os mesmos valores, DNS/Cloudflare Tunnel reapontado.
+   - Imagens puxadas por digest (`repo:tag@sha256:...`) aparecem como
+     `repo:<none>` em `docker images`: criar a tag local a partir do ID em uso
+     (`docker inspect <container> --format '{{.Config.Image}} | {{.Image}}'` →
+     `docker tag <sha256> <repo:tag>`) para que scripts de backup/validação
+     reutilizem a imagem local sem pull externo.
+   - Transferir as chaves de deploy de repositório e a configuração SSH do
+     cliente da origem (preservando intacto o controle de acesso de entrada do
+     destino) e mesclar os registros de hosts conhecidos (sem isso, `git push`
+     falha por chave ausente ou host desconhecido).
+   - Copiar scripts operacionais fora do git (ex.: `~/labmaker/vault/*`,
+     `~/ops/*`, `~/.local/bin/labmaker-*.sh`) e validar a presença apenas dos
+     nomes das variáveis exigidas no `.env` (sem imprimir valores) antes de
+     testá-los.
 6. Subir, `readiness: ready`, rodar o roteiro de QA mobile na porta 3000 e só
    então desligar a origem.
    - Se o Hermes também migrar: atualizar `webapp.public_url`, reconfigurar
      `tailscale serve` para o novo hostname e **trocar a URL do servidor no app
      mobile** (URL antiga apontando para gateway parado devolve `HTTP 502`).
+   - **Agendamentos:** conferir existência de cada script-alvo no destino
+     **antes** de instalar; ativar só os que existem e listar os faltantes
+     (evita jobs falhando em silêncio). Rodar `indexar.sh` logo após
+     copiar/atualizar notas do vault.
+   - Atualizar a nota de infra (`40-operacao/infra-vps-e-servicos.md`) com o
+     papel novo da origem (rollback) e o novo hostname em todos os serviços
+     secundários (ex.: `orbita-control`, `ds-english`).
 7. Manter a origem ligada por alguns dias como rollback (custa pouco e salva o
    fim de semana).

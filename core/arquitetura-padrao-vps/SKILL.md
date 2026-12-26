@@ -42,5 +42,25 @@ Toda nova automação, script, cron ou perfil de agente criado nesta VPS deve se
    4. Execução com backup prévio.
    5. Teste validado em `--dry-run` (e `curl` / `lint` quando aplicável).
 
-5. **Segredos nunca em repositório/vault:**
-   - Chaves, tokens e senhas nunca vão para o Obsidian/vault ou arquivos `.md` versionáveis.
+5. **Segredos nunca em repositório/vault, logs ou contexto do LLM:**
+   - Chaves, tokens, senhas, cartão e CPF nunca vão para o Obsidian/vault, arquivos `.md` versionáveis, logs ou chat.
+   - Em fluxos zero-knowledge com cofre local (ex.: `secret-tool` / GNOME Keyring), **nunca** execute `lookup` imprimindo o valor no stdout nem repita o segredo na resposta: valide presença, tamanho ou formato dentro de um processo local emitindo apenas metadados booleanos/numéricos (ex.: `ok`, `len`).
+   - **Nunca** sobrescreva uma entrada existente do cofre com valor fictício, placeholder ou adivinhado; quando um segredo estiver inválido ou truncado, peça ao usuário para atualizá-lo diretamente no cofre local (fora do chat).
+
+## 3. Padrão de Endurecimento para Scripts CLI e Orquestradores
+
+Referência de orquestrador de worktree nesta VPS: `~/armando-hermes-skills/scripts/grafo_worktree.py` (stdlib pura, estado em `~/labmaker/runs/<run_id>/`, fora do git e do vault).
+
+- **Valide IDs usados em caminhos de arquivo** com regex estrita (`^[a-zA-Z0-9_-]{1,64}$`) e verifique `target.resolve().parent == base.resolve()` antes de ler ou gravar — impede path traversal via `--run-id` ou nomes vindos de fora.
+- **Sempre defina `timeout=` explícito em `subprocess.run`** ao acionar scripts/portões externos, tratando `TimeoutExpired` como falha controlada — evita travamento indefinido da fila.
+- **Ao parsear saída JSON de subprocessos**, tente `json.loads(stdout.strip())` antes do fallback linha a linha — suporta JSON multi-linha indentado sem falsos erros de parsing.
+- **Valide limites de retry (`>= 1`)** e declare subcomandos/flags conflitantes (ex.: `--run-id` vs `--listar`) em `argparse.add_mutually_exclusive_group(required=True)` — falha cedo com contrato claro antes de mutar estado.
+- **Capture JSON ou timestamps corrompidos na leitura de estado/métricas** e devolva erro JSON com `exit 1` (ou `null` em campos derivados) — preserva o contrato machine-readable sem vazar traceback.
+
+### Micro-MCPs de escrita restrita e perfis isolados
+
+- **Leia o código real do MCP e do `SOUL.md` antes de propor novas tools** — desenho baseado só em suposição perde lacunas já existentes (ex.: modo `anexar` que cria arquivo órfão ou descarta campos do frontmatter).
+- **Em modo `anexar`, exija arquivo existente, rebaixe marcadores de confiança (`confiavel: false`), faça merge+dedup de metadados (`fontes`, `tags`) e use cabeçalho markdown visível** — comentário HTML fica invisível na leitura humana e criar no `anexar` esconde typos.
+- **Proteja I/O de arquivos contra symlink/TOCTOU com `os.O_NOFOLLOW`, normalize `\r\n` → `\n` e limpe `.tmp` em `except` antes de `os.replace`** — evita escape da pasta permitida, quebra de frontmatter e temporários órfãos.
+- **Em busca sobre notas via MCP, use correspondência literal case-insensitive (termos em AND) em vez de regex do usuário, e pule arquivos ilegíveis/acima do limite** — elimina ReDoS/erros de regex e impede que um único arquivo ruim derrube a busca.
+- **Isole perfis secundários (ex.: pesquisa) por toolsets + Micro-MCP stdio, sem SSH para o notebook/produção** — tokens de bot vão direto para `.env` (`chmod 600`), nunca no chat (se vazar, rotacionar via `/revoke` e reiniciar o gateway).

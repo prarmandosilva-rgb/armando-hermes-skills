@@ -102,14 +102,18 @@ pg.evaluate("""() => { const f = document.querySelector('iframe');
 
 ## Regras
 
-- **Nunca** digitar senha, 2FA ou cartão; usar o cofre de credenciais.
-- CAPTCHA/bot wall: parar e informar o usuário.
+- **Nunca** digitar senha, 2FA ou cartão; usar o cofre de credenciais. Em automação autenticada ou de pagamento, usar sempre `--user-data-dir` temporário isolado (nunca o perfil pessoal do usuário).
+- CAPTCHA/bot wall: parar e informar o usuário. Se o fluxo entrar em loop anti-robô ou ocultar etapas de 2FA (ex.: escolha SMS/e-mail) fazendo parecer erro de conta, peça para testar o mesmo login em navegador real instalado no host antes de concluir que o cadastro está errado.
+- Rota temporária de inspeção DOM (somente-leitura/zero-knowledge, sem `input.value`, cookies ou storage) deve ser removida ao pausar ou encerrar a calibragem, com verificação de `HTTP 404` no serviço ativo.
 - Um passo por vez quando há dependência; batch só para ações independentes.
-- Fechar abas órfãs e não deixar sessão logada pendurada.
+- Fechar abas órfãs, cancelar sessões de navegador ociosas para liberar RAM e não deixar sessão logada pendurada.
 - Preferir API/extração simples quando a página é estática.
 
 ## Depuração
 
 - Página em branco → erro de console e status HTTP.
 - Elemento não encontrado → listar candidatos por texto antes de chutar seletor.
+- Formulário com múltiplos iframes cross-origin (ex.: SDKs de pagamento) → inspecionar `frames` e estrutura (host, `id`, `placeholder`, contagem — nunca `input.value`) e mapear o seletor de iframe **por campo** com fallback para a página principal; assumir um único container iframe deixa de fora campos divididos em frames separados ou mantidos no DOM principal (ex.: titular, documento).
+- Checkout *fail-closed* (total ilegível / HTTP 422) → confirmar que a sessão foi aberta na URL de pagamento/resumo onde o total e os campos do cartão estão renderizados (nunca na página inicial da loja); em runners que destroem a sessão no `finally` de finalização, qualquer falha exige reiniciar o ciclo (`prepare` → `fill`).
+- Máscara de validade do cartão → parsear `(mês, ano_4_dígitos)` em memória sem logar e formatar conforme o campo da loja (`MM/AA` para inputs únicos mascarados, mês/ano separados para selects); enviar `MM/AAAA` em campo mascarado `MM/AA` trunca ou falha na validação.
 - Ação "não funcionou" → screenshot + DOM antes de nova tentativa.

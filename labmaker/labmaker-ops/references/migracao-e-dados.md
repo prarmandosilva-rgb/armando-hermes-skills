@@ -29,6 +29,26 @@ docker run --rm --network armando_default \
   sh -c "cd /src && python scripts/<script>.py --arquivo /dados/alunos.csv"
 ```
 
+## Provisionar banco de teste isolado (`labmaker_test`)
+
+Em host novo ou migrado (quando `/home/armando/.labmaker-test.env`, `/home/armando/.labmaker-src.env` ou `labmaker_test` ainda não existem):
+
+1. **Role e banco isolados** (sem tocar em dados de produção):
+   - Gerar senha com `openssl rand -hex 32` e **nunca** imprimi-la (nem parcialmente).
+   - Criar role `labmaker_test_user` com `LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE`.
+   - Criar banco `labmaker_test` pertencente a `labmaker_test_user`.
+   - Revogar `CONNECT` em `labmaker_db` de `PUBLIC` (mantendo o dono `admin`).
+2. **Schema e seed**:
+   - Clonar apenas o schema de produção (`pg_dump --schema-only`) para `labmaker_test` — nunca copiar dados reais.
+   - Aplicar `tests/seed_test.sql` no `labmaker_test`.
+   - Conferir a segunda trava de `tests/conftest.py`: `last_value` de `planos_aula_id_seq` estritamente maior que `MAX(id)` de `planos_aula` (caso contrário a sessão de testes aborta).
+3. **Arquivos de env fora do repositório**:
+   - Gravar `/home/armando/.labmaker-test.env` e `/home/armando/.labmaker-src.env` com `chmod 600`, ambos com o mesmo `DATABASE_URL` apontando para `db:5432/labmaker_test`.
+   - Para provar que são idênticos sem vazar a senha, comparar por hash (`sha256sum`) — nunca exibir o conteúdo.
+4. **Validação**:
+   - Rodar `tests/test_trava_banco.py` no container efêmero (`armando-api:deploy-v8.1`) usando `--env-file /home/armando/.labmaker-test.env` e `-v /home/armando/.labmaker-src.env:/src/.env:ro`.
+   - Confirmar que produção não foi tocada e registrar/atualizar a pendência no vault.
+
 ## Verificação obrigatória de importador/CLI
 
 1. **Exit code real, sem pipe.** `$(cmd | tail)` devolve o status do `tail`.

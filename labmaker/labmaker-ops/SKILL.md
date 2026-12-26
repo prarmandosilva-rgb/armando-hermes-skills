@@ -17,8 +17,7 @@ metadata:
 Projeto em `/home/armando/backend` (repo git, produção em Docker na VPS). Papéis:
 **Arquiteto Sênior + Auditor de QA** (Hermes) e **Engenheiro Executor** — que hoje
 pode ser o subagente nativo (correção cirúrgica) ou o **OpenCode headless na VPS**
-(construção de vários arquivos); o Cline no VS Code do Armando é opção dele para
-trabalho visual, não é mais o caminho do ciclo na VPS. Hermes decide arquitetura,
+(construção de vários arquivos); o Cline no VS Code do Armando (extensão `rooveterinaryinc.roo-cline`, só no notebook `prof`, ausente na VPS) é opção dele para apoio local/trabalho visual, não é mais o caminho do ciclo na VPS. Como o `.clinerules/` do notebook pode divergir da cópia em `/home/armando/backend`, audite regras e estado sempre na VPS. Hermes decide arquitetura,
 revisa e valida. A trava de escrita continua valendo — o papel de arquiteto não é
 permissão para editar o projeto.
 
@@ -831,6 +830,7 @@ Pitfalls que quebraram o gate na primeira versão:
   branch a partir da branch da fatia anterior (ou `git cherry-pick` o commit do
   slice já auditado) e só então chame o gate. Ler o par: `TSC_OK` + pytest
   reprovado quase sempre é arquivo/import ausente, não lógica quebrada.
+- **Nunca passe glob para `git update-ref -d`.** O comando remove uma única ref por chamada; `refs/.../*` com `2>/dev/null || true` vira no-op silencioso e deixa as refs intactas. Liste e remova uma a uma: `git for-each-ref --format='%(refname)' refs/cline/checkpoints/ | while read r; do git update-ref -d "$r"; done`.
 - **Antes do primeiro patch, confira a branch.** O tree de `/home/armando/backend`
   fica em `deploy-v8.1`: editar ali sem criar branch põe o código novo na branch
   publicada (some só com `git checkout --`). `git branch --show-current` antes de
