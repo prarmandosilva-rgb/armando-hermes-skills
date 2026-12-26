@@ -832,9 +832,9 @@ Pitfalls que quebraram o gate na primeira versão:
   reprovado quase sempre é arquivo/import ausente, não lógica quebrada.
 - **Nunca passe glob para `git update-ref -d`.** O comando remove uma única ref por chamada; `refs/.../*` com `2>/dev/null || true` vira no-op silencioso e deixa as refs intactas. Liste e remova uma a uma: `git for-each-ref --format='%(refname)' refs/cline/checkpoints/ | while read r; do git update-ref -d "$r"; done`.
 - **Antes do primeiro patch, confira a branch.** O tree de `/home/armando/backend`
-  fica em `deploy-v8.1`: editar ali sem criar branch põe o código novo na branch
+  fica em `main` (anteriormente `deploy-v8.1`): editar ali sem criar branch põe o código novo na branch
   publicada (some só com `git checkout --`). `git branch --show-current` antes de
-  qualquer escrita; se for `deploy-v8.1`, crie a branch primeiro. Worktree órfão
+  qualquer escrita; se for `main` (ou `deploy-v8.1`), crie a branch primeiro. Worktree órfão
   do gate também trava `git branch -d` ("used by worktree") — `git worktree remove
   --force` e depois `git worktree prune`.
 - **Filho não pergunta nada.** Contrato vago = execução errada silenciosa;
