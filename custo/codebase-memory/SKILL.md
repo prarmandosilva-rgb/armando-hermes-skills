@@ -30,7 +30,7 @@ todo. O custo de token só aparece quando você lê o trecho que interessa.
 
 ## Projeto indexado
 
-- `list_projects` → **`home-armando-labmaker`** (`/home/armando/backend`, branch `deploy-v8.1`).
+- `list_projects` → **`home-armando-backend`** (`/home/armando/backend`, branch `main`).
 - Se o `index_status` acusar atraso ou o código já ter mudado, **reindexar**
   (`index_repository`) antes de confiar no grafo.
 
@@ -53,9 +53,9 @@ de contexto, `trace_path`. Quase nunca é preciso `read_file` num arquivo inteir
 ## Pitfalls
 
 - **`trace_path`/`search_graph` sem `project`** — sempre passar `project`
-  (`home-armando-labmaker`); o nome não é adivinhado.
+  (`home-armando-backend`); o nome não é adivinhado.
 - **Resultado desatualizado** — o índice é um **retrato**, não o repo ao vivo. Em
-  branch diferente de `deploy-v8.1`, ou após commits, confirmar com
+  branch diferente de `main`, ou após commits, confirmar com
   `index_status`/`source max_lines` e reler o trecho antes de editar.
 - **`search_code mode=full` infla** — começa em `compact`; só sobe para `full`
   quando o preview curto não bastar.
