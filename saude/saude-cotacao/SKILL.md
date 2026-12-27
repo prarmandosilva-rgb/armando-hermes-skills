@@ -17,11 +17,10 @@ curl -s http://127.0.0.1:8787/health
 curl -s http://127.0.0.1:3070/status
 ```
 
-Se não responderem, iniciar em background:
-- Bridge (precisa rodar dentro de `wa-bridge/` para usar `wa-auth/`):
-  `cd /home/armando/saude-cotacao/wa-bridge && nohup node index.js > ../data/bridge.log 2>&1 &`
-- API:
-  `cd /home/armando/saude-cotacao && nohup .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8787 > data/api.log 2>&1 &`
+Se não responderem, gerenciar via `systemd --user` (evitar `nohup` manual):
+- Status: `systemctl --user status saude-wa-bridge.service saude-cotacao.service`
+- Reiniciar: `systemctl --user restart saude-wa-bridge.service saude-cotacao.service`
+- Logs: `journalctl --user -u saude-wa-bridge.service -u saude-cotacao.service -n 30 --no-pager`
 
 ## 2. Buscar e filtrar fornecedores (jev-triagem-lote --perfil pesquisa)
 
@@ -70,6 +69,17 @@ curl -s -X POST http://127.0.0.1:8787/whatsapp/enqueue \
   -d '{"phone": "5547999999999", "text": "Mensagem aqui"}'
 ```
 (`fornecedor_id` é opcional).
+
+## 5. Handoff de compra (farmácias online → `checkout-assistido`)
+
+Este perfil **não** tem acesso a checkout, pagamentos, tokens ou cartão. Quando uma cotação de farmácia terminar com recomendação de compra online, encerre sempre com este resumo estruturado para o usuário encaminhar ao Orquestrador (`default`):
+
+- **Item / dosagem / quantidade:** nome exato cotado.
+- **Farmácia recomendada + URL:** link direto do produto ou carrinho (se houver).
+- **Valor cotado:** preço do item + frete (quando informado).
+- **Sugestão de `teto_valor`:** valor total em reais (ex.: total cotado ou com pequena margem).
+- **Observações:** exige receita? entrega ou retirada?
+- **Próximo passo:** abrir o link no Brave (perfil Compras) no `prof`, selecionar item/variação/frete até a tela de checkout e enviar a URL + `teto_valor` ao perfil `default` para rodar `checkout-assistido`.
 
 ## Regras
 - Nunca exponha tokens, `.env` ou dados técnicos internos ao Armando; responda sempre em linguagem simples e direta.
