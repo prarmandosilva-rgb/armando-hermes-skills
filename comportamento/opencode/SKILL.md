@@ -45,6 +45,7 @@ dele.
    `opencode run --standalone --print-logs --log-level warn "Implemente EXATAMENTE a spec em .spec/SPEC.md …"`
    `--standalone` é obrigatório para ver logs de **servidor** (read/edit/loop) no stderr; sem ele `--print-logs` só entrega logs de cliente.
    Runs longos (>10 min) em background com `notify=True`; não bloquear a conversa.
+- **A run headless pode NÃO terminar sozinha ao concluir o trabalho.** Observado: os testes do agente passaram (`Ran N tests … OK`), ele rodou o último comando, e o processo ficou vivo — servindo `GET /api/event` (SSE de `--standalone`) por **372 s** até ser morto com `SIGTERM` (`exit_code 130`). Na tela isso lê como "loop infinito / travado". Consequências práticas: (a) sempre rodar `opencode run` em **background com `notify=True` e um `timeout`/watchdog** que faça o reap do processo, nunca em foreground esperando ele sair; (b) ao ver a chamada pendurada, **não** assuma que o trabalho continua — `git status --short` no worktree e leia os arquivos, porque o entregável costuma já estar pronto; (c) mate o processo e siga. Não deixe a run aberta "esperando" — ela pode nunca fechar sozinha.
 4. **Verificar você mesmo** (o relatório do agente não é prova):
    `git diff --stat`, revisão dos arquivos-chave, testes no ambiente do projeto
    (container/gate, não no ambiente do OpenCode) e, quando o entregável é
