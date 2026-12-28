@@ -222,9 +222,42 @@ class MCPGeoOSMTests(unittest.TestCase):
         self.assertEqual(res2["resultados"][0]["nome"], "D1")
         self.assertEqual(res2["resultados"][1]["distancia_m"], 5000.0)
         self.assertEqual(res2["resultados"][1]["duracao_s"], 1200.0)
-        # cycling should not include waze_url
+        # cycling should not include waze_url and must use dedicated FOSSGIS bike backend
         self.assertNotIn("waze_url", res2["resultados"][0])
-        self.assertTrue(any("/table/v1/bike/" in str(c.args[0]) for c in http2.call_args_list if c.args))
+        self.assertTrue(
+            any("routing.openstreetmap.de/routed-bike/table/v1/" in str(c.args[0]) for c in http2.call_args_list if c.args)
+        )
+
+    def test_buscar_proximos_pizza_and_pizzaria_build_cuisine_filter(self):
+        overpass = {
+            "elements": [
+                {"type": "node", "id": 10, "lat": -23.5610, "lon": -46.6560, "tags": {"name": "Pizzaria Teste", "amenity": "restaurant", "cuisine": "pizza"}},
+            ]
+        }
+        for categoria in ("pizza", "pizzaria"):
+            with mock.patch.object(m, "http_post_form", return_value=overpass) as post:
+                res = m.tool_buscar_proximos({"origem": "-23.5615894,-46.6565585", "categoria": categoria, "raio_m": 1000})
+            self.assertEqual(post.call_count, 1)
+            query = post.call_args.kwargs["data"]["data"]
+            self.assertIn('["amenity"="restaurant"]', query)
+            self.assertIn('["cuisine"~"pizza",i]', query)
+            self.assertEqual(len(res["resultados"]), 1)
+            self.assertEqual(res["resultados"][0]["nome"], "Pizzaria Teste")
+            self.assertFalse(res["confiavel"])
+
+    def test_distancia_tempo_walking_uses_fossgis_foot_backend(self):
+        route_payload = {"code": "Ok", "routes": [{"distance": 9750.0, "duration": 7800.0}]}
+        with mock.patch.object(m, "http_get_json", return_value=route_payload) as http:
+            res = m.tool_distancia_tempo({
+                "origem": "-23.5615894,-46.6565585",
+                "destinos": "-23.626111,-46.656584",
+                "modo": "walking",
+            })
+        self.assertEqual(http.call_count, 1)
+        self.assertIn("routing.openstreetmap.de/routed-foot/route/v1/", http.call_args.args[0])
+        self.assertNotIn("waze_url", res["resultados"][0])
+        self.assertAlmostEqual(res["resultados"][0]["duracao_min"], 130.0)
+        self.assertFalse(res["confiavel"])
 
     def test_tools_call_error_returns_is_error_and_jsonrpc_stays_valid(self):
         # unknown tool

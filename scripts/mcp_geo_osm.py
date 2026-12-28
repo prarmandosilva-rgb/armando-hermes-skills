@@ -23,6 +23,13 @@ OVERPASS_URLS = [
     "https://overpass.private.coffee/api/interpreter",
 ]
 OSRM_URL = "https://router.project-osrm.org"
+# router.project-osrm.org only serves the car profile (foot/bike alias to driving).
+# FOSSGIS runs dedicated foot/bike OSRM backends using /v1/driving/ under each prefix.
+OSRM_URLS_BY_MODE: dict[str, str] = {
+    "driving": OSRM_URL,
+    "walking": "https://routing.openstreetmap.de/routed-foot",
+    "cycling": "https://routing.openstreetmap.de/routed-bike",
+}
 USER_AGENT = "mcp-geo-osm/1.0 (hermes-research; contact: local-agent)"
 CACHE_TTL_SECONDS = 30 * 24 * 60 * 60
 NOMINATIM_MIN_INTERVAL = 1.05
@@ -62,7 +69,7 @@ CATEGORY_FILTERS: dict[str, dict[str, Any]] = {
     "hospital": {"kind": "tag", "tags": [("amenity", "hospital")]},
 }
 
-OSRM_PROFILES = {"driving": "driving", "walking": "foot", "cycling": "bike"}
+OSRM_PROFILES = {"driving": "driving", "walking": "driving", "cycling": "driving"}
 
 _LAST_NOMINATIM_TS = 0.0
 
@@ -402,7 +409,7 @@ def _build_overpass_query(lat: float, lon: float, radius_m: int, category: str, 
         )
     if spec["kind"] == "and":
         # e.g. amenity=restaurant with cuisine containing pizza
-        base = "".join(f'["{k}"="{v}"]' for k in spec["tags"])
+        base = "".join(f'["{k}"="{v}"]' for k, v in spec["tags"])
         regex_parts = "".join(f'["{k}"~"{v}",i]' for k, v in spec.get("regex", []))
         filt = base + regex_parts
         return (
@@ -545,9 +552,9 @@ def _osrm_coords(points: list[dict[str, Any]]) -> str:
     return ";".join(parts)
 
 
-def _osrm_route(profile: str, origin: dict[str, Any], dest: dict[str, Any]) -> dict[str, Any]:
+def _osrm_route(profile: str, origin: dict[str, Any], dest: dict[str, Any], *, base_url: str = OSRM_URL) -> dict[str, Any]:
     coords = _osrm_coords([origin, dest])
-    url = f"{OSRM_URL}/route/v1/{profile}/{coords}"
+    url = f"{base_url}/route/v1/{profile}/{coords}"
     params = {"overview": "false", "alternatives": "false", "steps": "false"}
     data = http_get_json(url, params=params, retries=MAX_RETRIES)
     if not isinstance(data, dict) or data.get("code") != "Ok":
@@ -565,10 +572,10 @@ def _osrm_route(profile: str, origin: dict[str, Any], dest: dict[str, Any]) -> d
     return {"distancia_m": float(distance), "duracao_s": float(duration)}
 
 
-def _osrm_table(profile: str, origin: dict[str, Any], dests: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _osrm_table(profile: str, origin: dict[str, Any], dests: list[dict[str, Any]], *, base_url: str = OSRM_URL) -> list[dict[str, Any]]:
     points = [origin] + dests
     coords = _osrm_coords(points)
-    url = f"{OSRM_URL}/table/v1/{profile}/{coords}"
+    url = f"{base_url}/table/v1/{profile}/{coords}"
     # sources=0; destinations=1..n
     dest_idxs = ";".join(str(i) for i in range(1, len(points)))
     params = {
@@ -627,12 +634,13 @@ def tool_distancia_tempo(args: dict[str, Any]) -> dict[str, Any]:
     for i, d in enumerate(cleaned_dests):
         dest_points.append(_resolve_point(d, field=f"destinos[{i}]"))
 
+    base_url = OSRM_URLS_BY_MODE[modo]
     profile = OSRM_PROFILES[modo]
     metrics: list[dict[str, Any]]
     if len(dest_points) == 1:
-        metrics = [_osrm_route(profile, origin, dest_points[0])]
+        metrics = [_osrm_route(profile, origin, dest_points[0], base_url=base_url)]
     else:
-        metrics = _osrm_table(profile, origin, dest_points)
+        metrics = _osrm_table(profile, origin, dest_points, base_url=base_url)
 
     results: list[dict[str, Any]] = []
     for dest, m in zip(dest_points, metrics):
