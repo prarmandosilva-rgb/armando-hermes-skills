@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -25,9 +26,10 @@ from typing import Any
 
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "pesquisas-vault"
-SERVER_VERSION = "1.1.0"
+SERVER_VERSION = "1.2.0"
 
 DEFAULT_VAULT_DIR = "/home/armando/vault-labmaker/50-pesquisas"
+INDEX_SCRIPT = Path("/home/armando/labmaker/vault/gerar_index.py")
 MAX_BYTES = 256 * 1024  # 256 KiB
 MAX_INCREMENT = 999
 MAX_SEARCH_RESULTS = 50
@@ -154,6 +156,25 @@ def _escrever_atomico_nofollow(alvo: Path, dados: bytes) -> None:
         except OSError:
             pass
         raise
+
+
+def _atualizar_indice_vault(root: Path) -> None:
+    """Atualiza ~/vault-labmaker/00-INDEX.md apos escrita no vault real."""
+    try:
+        if root.resolve() != Path(DEFAULT_VAULT_DIR).resolve():
+            return
+        if not INDEX_SCRIPT.is_file():
+            return
+        subprocess.run(
+            [sys.executable, str(INDEX_SCRIPT), str(root.parent)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=15,
+            check=False,
+        )
+    except Exception:
+        # Nao falha a gravacao da nota caso o gerador do indice falhe.
+        pass
 
 
 def _normalizar_frontmatter(conteudo: str, fontes: list[str] | None = None) -> str:
@@ -396,6 +417,7 @@ def tool_anexar_pesquisa(args: dict[str, Any]) -> dict[str, Any]:
 
     agora = _agora_iso()
     bytes_antes, bytes_depois = _anexar_em_arquivo_existente(alvo, conteudo, fontes, agora)
+    _atualizar_indice_vault(root)
     rel_final = str(alvo.relative_to(root)).replace("\\", "/")
     return {
         "anexado_em": rel_final,
@@ -490,6 +512,7 @@ def tool_gerar_proposta_handoff(args: dict[str, Any]) -> dict[str, Any]:
     finally:
         os.close(fd)
 
+    _atualizar_indice_vault(root)
     rel_final = str(destino.relative_to(root)).replace("\\", "/")
     caminho_vault = f"50-pesquisas/{rel_final}"
     return {
@@ -586,6 +609,7 @@ def tool_salvar_pesquisa(args: dict[str, Any]) -> dict[str, Any]:
         _escrever_atomico_nofollow(alvo, dados)
         alvo_final = alvo
 
+    _atualizar_indice_vault(root)
     rel_final = str(alvo_final.relative_to(root)).replace("\\", "/")
     return {
         "salvo_em": rel_final,

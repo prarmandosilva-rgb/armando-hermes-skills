@@ -338,7 +338,7 @@ class McpPesquisasVaultTest(unittest.TestCase):
         resps = [json.loads(ln) for ln in proc.stdout.strip().splitlines()]
         self.assertEqual(len(resps), 7)
         self.assertEqual(resps[0]["result"]["serverInfo"]["name"], "pesquisas-vault")
-        self.assertEqual(resps[0]["result"]["serverInfo"]["version"], "1.1.0")
+        self.assertEqual(resps[0]["result"]["serverInfo"]["version"], "1.2.0")
         tool_names = {t["name"] for t in resps[1]["result"]["tools"]}
         self.assertEqual(
             tool_names,
