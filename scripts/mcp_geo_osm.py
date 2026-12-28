@@ -28,7 +28,7 @@ CACHE_TTL_SECONDS = 30 * 24 * 60 * 60
 NOMINATIM_MIN_INTERVAL = 1.05
 HTTP_TIMEOUT = 15
 MAX_RESPONSE_BYTES = 2_000_000
-MAX_RETRIES = 2  # total attempts = 1 + MAX_RETRIES? we'll do limited retries
+MAX_RETRIES = 2  # retries on transient errors; total attempts = 1 + MAX_RETRIES
 OPENING_HOURS_MAX = 120
 
 UNTRUSTED_WARNING = (
@@ -190,7 +190,7 @@ def _read_response_bytes(resp: Any, max_bytes: int = MAX_RESPONSE_BYTES) -> byte
 
 def _http_request_json(url: str, *, params: dict[str, Any] | None = None, data: dict[str, Any] | None = None,
                        method: str = "GET", headers: dict[str, str] | None = None,
-                       timeout: int = HTTP_TIMEOUT, retries: int = 2,
+                       timeout: int = HTTP_TIMEOUT, retries: int = MAX_RETRIES,
                        rate_limit_nominatim: bool = False) -> Any:
     if params:
         q = urllib.parse.urlencode(params)
@@ -237,13 +237,13 @@ def _http_request_json(url: str, *, params: dict[str, Any] | None = None, data: 
 
 
 def http_get_json(url: str, *, params: dict[str, Any] | None = None, headers: dict[str, str] | None = None,
-                  timeout: int = HTTP_TIMEOUT, retries: int = 2, rate_limit_nominatim: bool = False) -> Any:
+                  timeout: int = HTTP_TIMEOUT, retries: int = MAX_RETRIES, rate_limit_nominatim: bool = False) -> Any:
     return _http_request_json(url, params=params, headers=headers, timeout=timeout, retries=retries,
                               rate_limit_nominatim=rate_limit_nominatim, method="GET")
 
 
 def http_post_form(url: str, *, data: dict[str, Any], headers: dict[str, str] | None = None,
-                   timeout: int = HTTP_TIMEOUT, retries: int = 2) -> Any:
+                   timeout: int = HTTP_TIMEOUT, retries: int = MAX_RETRIES) -> Any:
     return _http_request_json(url, data=data, headers=headers, timeout=timeout, retries=retries, method="POST")
 
 
@@ -549,7 +549,7 @@ def _osrm_route(profile: str, origin: dict[str, Any], dest: dict[str, Any]) -> d
     coords = _osrm_coords([origin, dest])
     url = f"{OSRM_URL}/route/v1/{profile}/{coords}"
     params = {"overview": "false", "alternatives": "false", "steps": "false"}
-    data = http_get_json(url, params=params, retries=2)
+    data = http_get_json(url, params=params, retries=MAX_RETRIES)
     if not isinstance(data, dict) or data.get("code") != "Ok":
         raise ToolError("OSRM não conseguiu calcular rota")
     routes = data.get("routes")
@@ -576,7 +576,7 @@ def _osrm_table(profile: str, origin: dict[str, Any], dests: list[dict[str, Any]
         "destinations": dest_idxs,
         "annotations": "distance,duration",
     }
-    data = http_get_json(url, params=params, retries=2)
+    data = http_get_json(url, params=params, retries=MAX_RETRIES)
     if not isinstance(data, dict) or data.get("code") != "Ok":
         raise ToolError("OSRM não conseguiu calcular matriz de distância/tempo")
     distances = data.get("distances")
@@ -800,16 +800,7 @@ def handle_request(req: Any) -> dict[str, Any] | None:
         return _jsonrpc_result(req_id, {"tools": list(TOOLS.values())})
     if method == "tools/call":
         if is_notification:
-            # even if malformed, no response for notifications
-            try:
-                params = req.get("params")
-                if isinstance(params, dict):
-                    name = params.get("name")
-                    arguments = params.get("arguments", {})
-                    if isinstance(name, str) and name in TOOL_HANDLERS and isinstance(arguments, dict):
-                        TOOL_HANDLERS[name](arguments)
-            except Exception:
-                pass
+            # Notifications cannot receive a response; ignore instead of triggering external HTTP calls.
             return None
         params = req.get("params")
         if not isinstance(params, dict):
