@@ -24,7 +24,7 @@ agent-reach	upstream	alcance/agent-reach	-	36059a3cfff9	github.com/Panniantong/A
 browser-use	upstream	alcance/browser-use	-	d03bcff77297	hermes builtin / playwright
 arquivos-de-producao	propria	comportamento/arquivos-de-producao	1.0.0	768df6a1336a	labmaker
 karpathy-rules	upstream	comportamento/karpathy-rules	-	7aae94a827d8	propria (regras de codigo)
-opencode	propria	comportamento/opencode	1.0.0	0232738c18f8	hermes/opencode
+opencode	propria	comportamento/opencode	1.0.0	45cd70bc6232	hermes/opencode
 revisao-independente	propria	comportamento/revisao-independente	1.0.0	06036b08a308	vps
 superpowers	upstream	comportamento/superpowers	-	aa190463a647	obra/superpowers
 arquitetura-padrao-vps	propria	core/arquitetura-padrao-vps	1.0.0	09ae5a5a5697	vps
