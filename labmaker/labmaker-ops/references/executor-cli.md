@@ -15,7 +15,11 @@ npm install -g @opencode/cli@2.6.7 --prefix /home/armando/.local \
 Ocupa **~1,1 GB** em `~/.local/lib/node_modules/@opencode/cli` — o pacote base tem
 9 KB, mas o binário da plataforma (`@opencode/cli-linux-x64`) vem junto e o resto
 é dependência. **Não** é o tamanho que o `npm view dist.unpackedSize` do pacote-base
-sugere. Alternativa de instalação é o instalador oficial (`curl -fsSL https://opencode.ai/install | bash`).
+sugere. Alternativa de instalação é o **instalador oficial** de `opencode.ai`
+(baixar o script e executá-lo com o `OPENCODE_INSTALL_DIR` apontando para
+`~/.local/bin`): solta o binário em `~/.opencode/bin/opencode`, que precisa de um
+symlink em `~/.local/bin` para entrar no PATH. É o caminho que funciona sem
+depender do node do Hermes.
 
 **Histórico de pacote:** a linha 1.x usava o pacote **`opencode-ai`** (parou em
 `1.19.6`; dava falsa impressão de estar atualizado). A linha 2.x usa **`@opencode/cli`**
@@ -49,6 +53,32 @@ pelo guard de credenciais, e sem chave no ambiente a primeira execução **pendu
 sem stderr e sem exit** (parece bug do CLI, é auth faltando — 240 s de timeout sem
 uma linha de erro). Escrever o arquivo 600 a partir de um script que lê o `.env`
 (levando a chave direto para o disco, sem imprimi-la) resolve os dois problemas.
+
+## Config Nível 0 (FreeLLMAPI local) e integração com o Órbita
+
+Quando não há chave OpenRouter na máquina, o CLI roda apontado para o **FreeLLMAPI
+local** (`http://127.0.0.1:3001/v1`) — é o Nível 0 gratuito do roteamento:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "freellmapi/auto",
+  "provider": {"freellmapi": {"npm": "@ai-sdk/openai-compatible",
+    "options": {"baseURL": "http://127.0.0.1:3001/v1", "apiKey": "<chave>"}}},
+  "share": "disabled"
+}
+```
+
+A `apiKey` é a do bloco `freellmapi` do `~/.hermes/config.yaml`; arquivo modo **600**.
+Validar antes de gravar com um GET autenticado a
+`http://127.0.0.1:3001/v1/models` (HTTP 200 = ok; **401 sem chave**).
+
+**O Órbita Control Center lê a chave do FreeLLMAPI de dentro deste
+`opencode.json`.** Sem o arquivo, o card `freellmapi` marca `HTTP 401` mesmo com a
+porta 3001 online — lê-se como container caído, mas é config do CLI faltando. O
+status é **cacheado**: depois de criar/editar o `opencode.json`, rodar
+`systemctl --user restart orbita-control` e conferir em `/api/overview`
+(`opencode.installed`/`ok`, `freellmapi.online`, contagem de modelos).
 
 ## Uso headless
 

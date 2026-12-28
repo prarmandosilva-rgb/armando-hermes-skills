@@ -92,6 +92,7 @@ injeta) — por isso o `-e POSTGRES_HOST` e a montagem da rede `armando_default`
 - **Nunca escreva "agora faz X" ou "implementado" sem conferir o código no working tree e no `HEAD`.** Nota de decisão gravada antes do código existir vira contradição silenciosa (busca semântica devolve a nota como verdade). Se a mudança ainda não entrou no código, registre como **proposta/pendente** e atualize a nota só após o commit.
 - **Nunca escreva segredos** (`OPENROUTER_API_KEY`, senhas, tokens) no vault — ele é versionável e vai para
   git (trava de segurança da `arquitetura-padrao-vps`).
+- **Cofre da VPS ≠ cofre pessoal do notebook:** o repositório `vault-labmaker` da VPS/GitHub não é necessariamente o mesmo cofre aberto no Obsidian do usuário. Antes de concluir que faltam notas ou sincronizar, confirme os caminhos de `.obsidian` no host remoto (ex.: via `ssh prof`). Ao levar o `vault-labmaker` para o notebook, prefira `git archive` ou `rsync` pela Tailscale — nunca copie a deploy key privada (`~/.ssh/vault_labmaker_deploy`) para a máquina pessoal.
 
 ## Conexão com o resto
 

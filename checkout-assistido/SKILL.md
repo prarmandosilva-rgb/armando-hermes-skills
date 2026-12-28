@@ -44,6 +44,7 @@ Avisar o usuário ao iniciar:
 
 ## 4. Tratamento de erros comuns
 - **HTTP 503:** Brave (perfil Compras) fechado ou sem CDP ativo no `prof` → pedir para abrir e tentar novamente.
+- **Dock do `prof` com um ícone só para os dois Braves:** a janela do perfil Compras precisa de identidade própria (`--class=` no `Exec` do atalho + `StartupWMClass`), senão o GNOME funde a janela do Compras com o Brave normal e a ativação cruza as duas. Antes de mexer no atalho, ler `references/apps-graficos-remotos.md` da skill `tailscale-ssh` (tem a receita e a validação). O atalho `~/.local/share/applications/brave-compras.desktop` no `prof` é quem carrega o `--user-data-dir` do perfil e o CDP `127.0.0.1:9222` — preservar esses dois flags em qualquer edição e fazer backup antes.
 - **HTTP 404 / 410:** sessão expirada ou já encerrada → iniciar novo checkout.
 - **HTTP 422 (Shopee):** sem cartão salvo válido ou `--force-new-card` solicitado → abortado fail-closed; nada cobrado.
 - **Alerta `⚠️ ATENÇÃO: TOTAL MUDOU` no Telegram:** destacar para o usuário conferir frete/parcelamento antes de aprovar.

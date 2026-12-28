@@ -185,6 +185,27 @@ contamina as capturas seguintes.
   primeira leitura morre com `File not found` e a run inteira falha em
   segundos. Commitar as regras primeiro, então criar o worktree a partir desse
   commit; ao regenerar o worktree, recriá-lo do HEAD que já as contém.
+- **Trabalho não commitado no repo não viaja para o worktree.** Se você já
+  editou arquivos no repo principal e vai delegar a continuação, o worktree novo
+  nasce do HEAD e o agente trabalha numa base que não tem essas mudanças — o
+  diff de volta vem com reverts de coisa que você fez, e a revisão vira caça ao
+  que era seu. Antes de delegar, exportar e aplicar o WIP logo depois de criar o
+  worktree:
+  ```bash
+  git -C <repo> diff <alvo> > /tmp/wip.patch
+  git -C <repo> worktree add <wt> -b feat/<tarefa> HEAD
+  git -C <wt> apply /tmp/wip.patch && rm -f /tmp/wip.patch
+  git -C <wt> status --short   # confirma que o WIP chegou
+  ```
+  Limitar o `diff` ao caminho do alvo: `git diff` inteiro arrasta edições
+  paralelas não relacionadas para dentro do worktree.
+- **Config do CLI e painel do Órbita andam juntos.** O Órbita Control Center lê a
+  chave do FreeLLMAPI de dentro do `~/.config/opencode/opencode.json`: sem o
+  arquivo, o card `freellmapi` mostra `HTTP 401` mesmo com a porta 3001 online, e o
+  status fica cacheado até `systemctl --user restart orbita-control`. Instalação
+  (instalador oficial → `~/.opencode/bin/opencode` + symlink em `~/.local/bin`) e
+  config Nível 0 (`freellmapi/auto`) estão em
+  `labmaker-ops/references/executor-cli.md`.
 
 ## Delegar mudança em renderizador visual (a folha é o entregável)
 

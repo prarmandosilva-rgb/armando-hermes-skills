@@ -280,6 +280,16 @@ intacto. Prova mínima aceitável: um evento em `jev-decisions.jsonl` com
 confira qual arquivo o componente realmente escreve — `jev ledger --total`
 zerado não significa nada se o plugin nunca escreveu lá.
 
+### Auditar gasto real (Hermes + Jev + FreeLLMAPI)
+
+Nunca conclua pelo `config.yaml`: cruze as três fontes reais (`jev-decisions.jsonl`,
+`state.db`, `freeapi.db`), meça **timestamps** por tarefa antes de propor mudança
+(ela pode já estar aplicada) e a **fatia** que qualquer camada nova absorveria
+antes de instalar mais um gateway grátis. O driver do gasto costuma ser sessão
+longa no modelo caro, e o lever é o teto de compressão. Receita completa, vigia
+diário e armadilhas de contagem em `references/auditoria-de-gasto.md`.
+
+
 ## Pitfalls
 
 - **Skill de upstream não se edita para caber no projeto.** As skills que o Jev

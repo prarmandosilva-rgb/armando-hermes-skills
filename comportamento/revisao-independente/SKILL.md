@@ -15,8 +15,10 @@ Ao concluir uma tarefa que **altere** código, scripts, configuração, cron, sk
 
 ## Qual modelo usar
 
-- **Padrão:** `delegate_task(option="revisor")` (`z-ai/glm-5.3-flash` — mais barato e com cobertura muito superior ao `flash-lite`; reserva: `deepseek/deepseek-v4.1-flash-1214`).
-- **Escalar para `option="arquiteto"` (`google/gemini-helium`):** tarefas pesadas, segurança crítica, migrações de banco, alterações em produção ou mudanças de arquitetura.
+Passe `option` **dentro de cada item de `tasks`** (`delegate_task(tasks=[{"goal": ..., "context": ..., "option": "revisor"}])`), nunca como parâmetro de topo de `delegate_task` — o parâmetro no nível raiz é ignorado com `_warning` e o subagente cai no modelo padrão.
+
+- **Padrão:** `option: "revisor"` (`z-ai/glm-5.3-flash` — mais barato e com cobertura muito superior ao `flash-lite`; reserva: `deepseek/deepseek-v4.1-flash-1214`).
+- **Escalar para `option: "arquiteto"` (`google/gemini-helium`):** tarefas pesadas, segurança crítica, migrações de banco, alterações em produção ou mudanças de arquitetura.
 
 ## Como montar o pedido ao revisor (sem viés)
 

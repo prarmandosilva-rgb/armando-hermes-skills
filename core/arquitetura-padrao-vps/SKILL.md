@@ -47,6 +47,16 @@ Toda nova automação, script, cron ou perfil de agente criado nesta VPS deve se
    - Em fluxos zero-knowledge com cofre local (ex.: `secret-tool` / GNOME Keyring), **nunca** execute `lookup` imprimindo o valor no stdout nem repita o segredo na resposta: valide presença, tamanho ou formato dentro de um processo local emitindo apenas metadados booleanos/numéricos (ex.: `ok`, `len`).
    - **Nunca** sobrescreva uma entrada existente do cofre com valor fictício, placeholder ou adivinhado; quando um segredo estiver inválido ou truncado, peça ao usuário para atualizá-lo diretamente no cofre local (fora do chat).
 
+### Automação de formulários sensíveis (fallback genérico + inspeção)
+
+- **Resolva tudo antes de ler o cofre (tudo ou nada):** em perfis genéricos (`autocomplete="cc-*"` + labels PT-BR/EN em `main_frame` e `page.frames`), valide todos os campos obrigatórios antes de chamar `secret-tool` ou preencher qualquer input; aborte (`422`) em ausência, empate no melhor nível de prioridade ou conflito (mesmo elemento em dois campos) para impedir leitura desnecessária do cofre e vazamento no campo errado.
+- **Mapeie sem mutar o DOM e preserve a allowlist:** colete elementos por `dom_index` na ordem de `querySelectorAll('input, select')` (re-localizando com `.nth(dom_index)`), separe `camelCase` antes de normalizar texto sem acentos e **nunca** relaxe `ALLOWED_HOSTS`/`https://` no servidor por causa de um perfil de fallback.
+- **Separe a inspeção em modo CLI somente leitura (`--inspect-selectors`):** despache o modo de inspeção **antes** de `validate_bind()` e da leitura de token/cofre, e não converta `CHECKOUT_PORT` com `int()` no import — guarde o erro para recusar incondicionalmente em `validate_bind()` (validando `[0-9]+` ASCII sem zero à esquerda nem sinal) para não derrubar `--inspect-selectors`/`--help`. Proíba leitura de `input.value` em campos de dados, cookies ou storage (em `<input type="submit"|"button">`, `getAttribute('value')` é seguro só para o rótulo do botão).
+- **Revalide o botão final antes do clique em DOM dinâmico:** ao localizar o botão por `nth(dom_index)` após a coleta dos frames, execute `wait_for(state="visible")`, confira `is_enabled()` e revalide o rótulo ao vivo (`evaluate`) contra o regex esperado imediatamente antes de `click()` — mitiga corrida de DOM entre coleta e ação.
+- **Parse monetário fail-closed:** não limpe strings de preço com `re.sub(r"[^\d.,]", "", text)` — isso cola dígitos separados por letras (`"1e5"`, `"12x de R$ 9,90"`). Recuse dígitos adjacentes a letras (`[A-Za-zÀ-ÿ]\d|\d[A-Za-zÀ-ÿ]`), exija exatamente 1 token numérico sem separador inicial órfão (ex.: `".99"` não deve virar `99.0`), e use `max(values)` em todos os perfis — sobre-leitura falha de forma segura (409 acima do teto), enquanto `values[-1]` pode subestimar o total em seletores multi-linha. Quando houver etapa de pagamento/revisão, compare `total_inicial` vs `total_revisao` e exponha a divergência no alerta de aprovação humana antes do clique final.
+- **Ordene diagnósticos de campos compostos do específico para o genérico:** em validade dividida (`month` + `year`), verifique ramos meio-preenchidos (`has_month and not has_year`) antes do fallback de ausência genérica para apontar exatamente qual parte faltou.
+- **Teste sem segredos nem rede:** cubra o caminho de aborto com mock (provando zero chamadas a `locator()` em formulário incompleto) e, em Playwright headless sobre HTML sintético (`iframe srcdoc`), cubra validade `split` (`<select>` mês/ano), caminho feliz/ambíguo e resolução do botão final (0/2 matches → `422`, 1 match → habilitado), usando `unittest` da stdlib quando o `venv` não tiver `pytest`.
+
 ## 3. Padrão de Endurecimento para Scripts CLI e Orquestradores
 
 Referência de orquestrador de worktree nesta VPS: `~/armando-hermes-skills/scripts/grafo_worktree.py` (stdlib pura, estado em `~/labmaker/runs/<run_id>/`, fora do git e do vault).
@@ -56,6 +66,13 @@ Referência de orquestrador de worktree nesta VPS: `~/armando-hermes-skills/scri
 - **Ao parsear saída JSON de subprocessos**, tente `json.loads(stdout.strip())` antes do fallback linha a linha — suporta JSON multi-linha indentado sem falsos erros de parsing.
 - **Valide limites de retry (`>= 1`)** e declare subcomandos/flags conflitantes (ex.: `--run-id` vs `--listar`) em `argparse.add_mutually_exclusive_group(required=True)` — falha cedo com contrato claro antes de mutar estado.
 - **Capture JSON ou timestamps corrompidos na leitura de estado/métricas** e devolva erro JSON com `exit 1` (ou `null` em campos derivados) — preserva o contrato machine-readable sem vazar traceback.
+
+### Bots de aprovação humana via Telegram (`inline_keyboard`)
+
+- **Valide `chat_id` por allowlist e `session_id` com `hmac.compare_digest`:** nunca use `!=` ao comparar o identificador vindo em `callback_data` com o da sessão aberta.
+- **Desative os botões imediatamente após o primeiro clique ou `timeout`:** capture o `message_id` retornado por `sendMessage` e chame `editMessageReplyMarkup` com `reply_markup: {"inline_keyboard": []}` assim que a decisão válida chegar (ou ao expirar) — evita cliques duplicados e aprovações em sessão encerrada.
+- **Trate códigos HTTP operacionais (`503`, `404`, `410`) com mensagens claras** (ex.: serviço/navegador fechado ou sessão expirada) em vez de despejar JSON cru no chat, mantendo o token fora de logs e exceções.
+- **Em testes unitários do fluxo de aprovação,** cubra montagem do resumo (inclusive alerta explícito de divergência de valor e modo de pagamento), validação de `callback_data`, remoção de botões e flags de override sem usar segredos reais nem rede. Ao mockar helpers síncronos do módulo alvo, use função simples ou `MagicMock` (nunca `AsyncMock`) para reproduzir o contrato síncrono real.
 
 ### Micro-MCPs de escrita restrita e perfis isolados
 

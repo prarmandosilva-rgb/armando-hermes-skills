@@ -32,6 +32,8 @@ Always use both `-m` and `-j` flags to get markdown content with full metadata:
 defuddle parse "<url>" -m -j
 ```
 
+Verify the JSON payload before trusting the result: `defuddle` can return exit code `0` even when the target page is a 404 or error page (putting `"Not Found"` inside `content`). Check `title`, `wordCount`, and the start of `content` to confirm real article text was extracted.
+
 ### Step 2: Present a summary to the user
 
 Show the user:
