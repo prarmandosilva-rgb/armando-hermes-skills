@@ -4,6 +4,7 @@ import os
 import tempfile
 import time
 import unittest
+import urllib.error
 from unittest import mock
 
 import mcp_geo_osm as m
@@ -14,11 +15,17 @@ class FakeResponse:
         self._payload = payload
         self.status = status
         self.url = url
+        self._offset = 0
 
-    def read(self):
-        if isinstance(self._payload, (bytes, bytearray)):
-            return bytes(self._payload)
-        return json.dumps(self._payload).encode("utf-8")
+    def read(self, n=-1):
+        raw = bytes(self._payload) if isinstance(self._payload, (bytes, bytearray)) else json.dumps(self._payload).encode("utf-8")
+        if n is None or n < 0:
+            chunk = raw[self._offset:]
+            self._offset = len(raw)
+            return chunk
+        chunk = raw[self._offset:self._offset + n]
+        self._offset += len(chunk)
+        return chunk
 
     def __enter__(self):
         return self
@@ -263,6 +270,81 @@ class MCPGeoOSMTests(unittest.TestCase):
         self.assertEqual(listed["id"], 2)
         names = [t["name"] for t in listed["result"]["tools"]]
         self.assertEqual(names, ["geocodificar", "buscar_proximos", "distancia_tempo"])
+
+    def test_cache_expired_ttl_and_invalid_list_structure_refetch(self):
+        payload = [{"display_name": "Novo", "lat": "1.0", "lon": "2.0", "type": "city", "class": "place", "osm_type": "node", "osm_id": 1}]
+        cache_path = m._cache_path("geocode:1:rua ttl")
+        with open(cache_path, "w", encoding="utf-8") as f:
+            json.dump({"ts": time.time() - m.CACHE_TTL_SECONDS - 10, "value": payload}, f)
+        with mock.patch.object(m, "http_get_json", return_value=payload) as http:
+            res = m.tool_geocodificar({"endereco": "Rua TTL", "limite": 1})
+        self.assertEqual(http.call_count, 1)
+        self.assertEqual(res["resultados"][0]["nome"], "Novo")
+
+        # valid JSON envelope, but list contains non-dict items
+        cache_path2 = m._cache_path("geocode:1:rua lista")
+        with open(cache_path2, "w", encoding="utf-8") as f:
+            json.dump({"ts": time.time(), "value": ["not-a-dict", 123]}, f)
+        with mock.patch.object(m, "http_get_json", return_value=payload) as http2:
+            res2 = m.tool_geocodificar({"endereco": "Rua Lista", "limite": 1})
+        self.assertEqual(http2.call_count, 1)
+        self.assertEqual(res2["resultados"][0]["nome"], "Novo")
+
+    def test_response_exceeds_max_response_bytes(self):
+        oversized = b"x" * (m.MAX_RESPONSE_BYTES + 10)
+        with mock.patch.object(m.urllib.request, "urlopen", return_value=FakeResponse(oversized)):
+            with self.assertRaises(m.ToolError) as ctx:
+                m.http_get_json("https://example.test/big", retries=0)
+        self.assertIn("limite de tamanho", str(ctx.exception).lower())
+
+    def test_http_retry_backoff_on_transient_503(self):
+        err_503 = urllib.error.HTTPError("https://example.test", 503, "Service Unavailable", {}, None)
+        ok_resp = FakeResponse([{"ok": True}])
+        sleeps = []
+        with mock.patch.object(m.urllib.request, "urlopen", side_effect=[err_503, ok_resp]) as urlopen:
+            with mock.patch.object(m.time, "sleep", side_effect=sleeps.append):
+                data = m.http_get_json("https://example.test/retry", retries=m.MAX_RETRIES)
+        self.assertEqual(data, [{"ok": True}])
+        self.assertEqual(urlopen.call_count, 2)
+        self.assertEqual(len(sleeps), 1)
+
+    def test_jsonrpc_ping_parse_error_and_method_not_found(self):
+        ping = m.handle_request({"jsonrpc": "2.0", "id": 10, "method": "ping"})
+        self.assertEqual(ping, {"jsonrpc": "2.0", "id": 10, "result": {}})
+
+        missing = m.handle_request({"jsonrpc": "2.0", "id": 11, "method": "foo/bar"})
+        self.assertEqual(missing["error"]["code"], -32601)
+
+        stdin = io.StringIO("{not-json\n")
+        stdout = io.StringIO()
+        m.serve(stdin=stdin, stdout=stdout)
+        err = json.loads(stdout.getvalue().strip())
+        self.assertEqual(err["error"]["code"], -32700)
+
+    def test_tools_call_rejects_extra_properties_and_ignores_notification(self):
+        resp = m.handle_request({
+            "jsonrpc": "2.0",
+            "id": 20,
+            "method": "tools/call",
+            "params": {"name": "geocodificar", "arguments": {"endereco": "SP", "extra": 1}},
+        })
+        self.assertTrue(resp["result"]["isError"])
+        parsed = json.loads(resp["result"]["content"][0]["text"])
+        self.assertIn("não permitidas", parsed["error"].lower())
+
+        called = []
+        orig = m.TOOL_HANDLERS["geocodificar"]
+        m.TOOL_HANDLERS["geocodificar"] = lambda args: called.append(args) or {}
+        try:
+            notif = m.handle_request({
+                "jsonrpc": "2.0",
+                "method": "tools/call",
+                "params": {"name": "geocodificar", "arguments": {"endereco": "SP"}},
+            })
+            self.assertIsNone(notif)
+            self.assertEqual(called, [])
+        finally:
+            m.TOOL_HANDLERS["geocodificar"] = orig
 
 
 if __name__ == "__main__":
