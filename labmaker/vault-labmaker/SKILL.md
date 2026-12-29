@@ -37,7 +37,15 @@ para o vault — linke o conceito, não o texto.
 
 ## Consultar antes de perguntar
 
-Antes de perguntar ao Armando "como a gente decidiu X?" ou de propor mudar algo pedagógico:
+Antes de perguntar ao Armando "como a gente decidiu X?" ou de propor mudar algo pedagógico,
+**comece pelo índice**, que é barato: `~/vault-labmaker/00-INDEX.md` lista todas as notas por pasta
+com `status`, data e um resumo de uma linha. Leia o índice primeiro; só abra a nota inteira (ou use
+a busca semântica abaixo) se a linha do índice não bastar.
+
+O `00-INDEX.md` é **gerado automaticamente** por `~/labmaker/vault/gerar_index.py` e disparado por
+`indexar.sh` (cron diário) e pelo servidor MCP `pesquisas-vault` a cada gravação — você não o edita
+à mão. Se criar/atualizar nota fora desses fluxos, rode `python3 ~/labmaker/vault/gerar_index.py`
+para o índice não ficar defasado.
 
 ```bash
 /home/armando/labmaker/vault/buscar.sh "por que a ficha de frequência saiu" --k 3
@@ -45,6 +53,22 @@ Antes de perguntar ao Armando "como a gente decidiu X?" ou de propor mudar algo 
 
 A busca é híbrida (semântica + full-text em português, fundidas por RRF): funciona com sinônimo e
 com palavra exata. Filtre por tipo quando souber: `--tipo decisao|fonte|componente|operacao|moc`.
+
+### Localizar quando uma frente foi fechada
+
+Quando o Armando pergunta "isso já foi fechado? quando foi?", a resposta tem uma casa só e se
+confere em dois lugares — nunca responda de memória:
+
+1. **A nota de operação, não o `git log` sozinho.** `search_files(<termo do assunto>, path="~/vault-labmaker")`
+   acha o registro; os fechamentos de frente vivem em `40-operacao/<sistema>*.md`, em **seções
+   datadas** (`## Etapa N — ... (AAAA-MM-DD)`), com o que passou em qual suíte e o commit.
+2. **`git log` do repo confirma a data:** `git -C <repo> log --date=short --format="%h %ad %s" -20`
+   (na VPS, via `ssh labmaker-hst`). A mensagem de commit carrega a data que fecha a questão.
+
+**Pitfall: as seções datadas do corpo são a fonte; o rodapé "Próximos passos" pode estar stale.**
+O rodapé só é reescrito quando alguém lembra — é comum ele ainda listar como pendente algo que uma
+seção datada acima já marcou concluído. Se o rodapé contradiz o corpo, vale o corpo; e sinalize ao
+Armando que o rodapé está defasado (e ofereça reescrevê-lo) em vez de repetir a pendência velha.
 
 ## Escrever uma nota
 
@@ -54,7 +78,10 @@ Só depois de uma decisão nova ou de uma fonte nova — não a cada conversa.
 
 1. Escolha a pasta pelo tipo: `10-fontes`, `20-decisoes`, `30-componentes`, `40-operacao`, `50-pesquisas` (saída de pesquisa não verificada, sempre `confiavel: false`), `00-inbox`.
 2. Título em **frase** (`Ficha de frequência sai do documento de apoio`), não em categoria.
-3. Frontmatter obrigatório: `tipo`, `data`, `fonte`, `tags`. Sem `fonte`, a nota não vale.
+3. Frontmatter: `titulo`, `tipo`, `status`, `atualizado_em`, `resumo`, `tags`; notas que citam fonte
+também levam `fonte` (sem fonte, uma nota de fonte não vale). O `gerar_index.py` tem **fallback**
+para notas antigas sem frontmatter (deriva status/data do mtime e o resumo do 1º parágrafo) — não
+precisa reescrever as notas velhas só para o índice funcionar.
 4. Registre o **porquê**, não só o quê. Decisão sem motivo vira capricho na próxima sessão.
 5. Linke com `[[Outra nota]]` e acrescente a nota no MOC `LabMaker.md` quando for estrutural.
 6. Reindexe: `/home/armando/labmaker/vault/indexar.sh` (só o que mudou é re-vetorizado).
@@ -67,6 +94,12 @@ mais antiga tem a mesma autoridade da nova.
 
 ## Pitfalls
 
+- **O servidor MCP `pesquisas-vault` é a via de escrita no vault e regenera o `00-INDEX.md` sozinho**
+(`~/armando-hermes-skills/scripts/mcp_pesquisas_vault.py`, puro stdlib). Ao subir o `SERVER_VERSION`,
+atualize também a asserção de versão em `test_mcp_pesquisas_vault.py` — o teste de handshake só
+compara a string e falha com a suíte "1/10 vermelho" por um número desatualizado, não por bug real.
+Mantenha as travas de segurança (`O_NOFOLLOW`, bloqueio de traversal/symlink, confirmação de
+sobrescrita) intactas em qualquer edição.
 - **`--force` é necessário quando muda o chunking**, não quando muda o texto. O índice compara hash:
 texto novo é reindexado sozinho; mudança no script de chunking não.
 - **Wrapper de shell tem de repassar `"$@"`.** O `indexar.sh` terminava em

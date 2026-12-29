@@ -27,7 +27,7 @@ karpathy-rules	upstream	comportamento/karpathy-rules	-	7aae94a827d8	propria (reg
 opencode	propria	comportamento/opencode	1.0.0	713484012103	hermes/opencode
 revisao-independente	propria	comportamento/revisao-independente	1.0.0	06036b08a308	vps
 superpowers	upstream	comportamento/superpowers	-	aa190463a647	obra/superpowers
-arquitetura-padrao-vps	propria	core/arquitetura-padrao-vps	1.0.0	09ae5a5a5697	vps
+arquitetura-padrao-vps	propria	core/arquitetura-padrao-vps	1.0.0	e2ec53db6976	vps
 remotion-best-practices	upstream	creative/remotion-best-practices	4.0.550	78467079025c	remotion-dev/skills
 remotion-captions	upstream	creative/remotion-captions	4.0.550	85dba68d98cc	remotion-dev/skills
 remotion-create	upstream	creative/remotion-create	4.0.550	f1a0220537d1	remotion-dev/skills
@@ -59,6 +59,6 @@ labmaker-sd	propria	labmaker/labmaker-sd	1.1.0	c08c2346339f	labmaker
 maker-blueprint	propria	labmaker/maker-blueprint	1.0.0	5f2d0081ae70	labmaker
 prancha-maker	propria	labmaker/prancha-maker	1.0.0	2531045432f3	labmaker
 roteamento-de-modelos	propria	labmaker/roteamento-de-modelos	1.0.0	c2433ba13ba4	labmaker
-vault-labmaker	propria	labmaker/vault-labmaker	1.0.0	c1e0c4a23dd7	labmaker
+vault-labmaker	propria	labmaker/vault-labmaker	1.0.0	2e8b4ea27f0c	labmaker
 saude-cotacao	propria	saude/saude-cotacao	1.0.0	1c08c30952f0	saude
-checkout-assistido	propria	checkout-assistido	1.0.0	8600bfd2cca5	labmaker
+checkout-assistido	propria	checkout-assistido	1.0.0	056bf6d6abcf	labmaker

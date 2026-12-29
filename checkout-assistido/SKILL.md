@@ -49,6 +49,16 @@ Avisar o usuário ao iniciar:
 - **HTTP 422 (Shopee):** sem cartão salvo válido ou `--force-new-card` solicitado → abortado fail-closed; nada cobrado.
 - **Alerta `⚠️ ATENÇÃO: TOTAL MUDOU` no Telegram:** destacar para o usuário conferir frete/parcelamento antes de aprovar.
 
+## 5. Runner hospedado na VPS (ciclo de vida sob demanda)
+
+Quando o `checkout_runner` roda na VPS em vez do notebook `prof` (systemd user em `127.0.0.1:8900`, `/health` com `on_demand: true`):
+
+- **Nada de navegador permanente:** Xvfb + Brave sobem por requisição (`/prepare-checkout`) e caem em `/cancel`, `/finalize` ou no TTL. Não existe "deixe a janela aberta" — sessão ociosa é encerrada sozinha.
+- **Login e 2FA do usuário pelo noVNC**, com TTL curto e fail-closed (chamada sem credencial → `HTTP 401`). A rota é publicada **tailnet-only, nunca Funnel**, e o usuário abre no celular que já está na tailnet; terminado o login, encerra-se a sessão VNC.
+- **Cartão e demais segredos no cofre cifrado da máquina**, cadastrados pelo usuário por SSH — nunca pelo chat (padrão em `arquitetura-padrao-vps` §2).
+- **Proxy residencial desligado por padrão** (`proxies.json` modo `600`, todas as lojas desabilitadas): só habilitar quando o alvo bloquear o IP da VPS; a credencial entra por micro-proxy local, fora do `argv` do navegador.
+- **O cliente resolve endereço e credencial do runner lendo o arquivo de ambiente do usuário, com precedência sobre o ambiente herdado** — mas um gateway já em execução continua com os valores antigos em memória, então reinicie-o em shell externo antes do teste ponta a ponta.
+
 ## Regras de segurança
 - Nunca ler, imprimir ou pedir número/validade/CVV de cartão ou tokens.
 - Nunca chamar `finalize` fora do fluxo de aprovação no Telegram.
