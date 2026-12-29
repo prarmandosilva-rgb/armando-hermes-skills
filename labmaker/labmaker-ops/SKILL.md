@@ -1,7 +1,7 @@
 ---
 name: labmaker-ops
 description: "Use when checking LabMaker VPS. Read-only ops status."
-version: 1.0.0
+version: 1.1.0
 author: Hermes Agent
 license: MIT
 platforms: [linux]
@@ -865,14 +865,26 @@ Pitfalls que quebraram o gate na primeira versão:
   cabem juntos em 3,8 Gi com a API carregada (~1,5 Gi livres): rodar em sequência
   e nunca durante uma geração de SD do piloto.
 
-**Dimensionar o executor.** Subagente nativo serve para **correção cirúrgica**:
-caso medido de 1 arquivo/+21−8 em 41 s e 9 chamadas. Regra: até ~2 arquivos e
-~100 linhas, com causa já medida e critério de aceite explícito → subagente;
-acima disso, ou quando o desenho cruza telas/contratos, o custo de eu auditar
-passa o ganho → Cline na máquina do Armando ou **OpenCode headless na VPS**
-(`opencode run`, v2.6.7 ~1,1 GB em `~/.local`, OpenRouter): instalação, config 600 com
-chave literal, flags e armadilhas em `references/executor-cli.md`. Trocar de
-ferramenta por medição, não por impressão.
+**Dimensionar o executor.** O subagente nativo é o executor PADRÃO; Cline na máquina do
+Armando e OpenCode headless na VPS são alternativa só quando medidos como melhores,
+nunca por impressão.
+
+| Trabalho | Executor | `option` da tarefa |
+|---|---|---|
+| Investigação read-only (busca, leitura, log longo de terminal) | subagente | `revisor` |
+| Edição em worktree até ~2 arquivos / ~100 linhas | subagente | `executor_free` |
+| Edição acima de ~2 arquivos ou ~100 linhas | subagente `executor`, em worktree | `executor` |
+| Revisão pós-edição (obrigatória) | subagente read-only | `revisor` |
+| Desenho e diagnóstico difícil | subagente | `arquiteto` |
+
+Regra sem exceção: edição acima de ~2 arquivos ou ~100 linhas vai para o subagente
+`executor`, em worktree, e só chega a merge depois de passar pelo subagente `revisor`
+E pelo `labmaker-gate.sh` — o gate, o `git diff` e o QA visual são sempre do pai.
+Caso medido que ancora o limite: 1 arquivo / +21−8 em 41 s e 9 chamadas. OpenCode
+headless (`opencode run`, v2.6.7 ~1,1 GB em `~/.local`, OpenRouter; instalação, config
+600 com chave literal, flags e armadilhas em `references/executor-cli.md`) e Cline
+ficam para fatia que cruza telas/contratos — trocar de ferramenta por medição, não
+por impressão.
 
 Medido no limite: uma fatia de 3 arquivos / ~640 linhas (DDL + CLI + testes)
 levou ~5 min e 42 chamadas e **entregou funcionando** — mas veio com dois
