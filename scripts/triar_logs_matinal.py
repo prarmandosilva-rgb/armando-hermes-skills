@@ -196,6 +196,22 @@ def main() -> int:
         por_container = Counter(row["container"] for row in items)
         detalhe = ", ".join(f"{cont}: {n}" for cont, n in por_container.most_common())
         print(f"0 alertas críticos ({len(items)} suspeitos filtrados pelo Jev — {detalhe})")
+        results_by_id = {r.get("id"): r for r in report.get("results", [])}
+        for row in items[:3]:
+            r = results_by_id.get(row["id"], {})
+            jev = r.get("jev") or {}
+            sev = jev.get("severidade", "?")
+            comp = jev.get("componente", "")
+            sug = r.get("suggestion") or {}
+            diag = sug.get("diagnostico") or ""
+            trecho = " ".join(row["content"].split())[:140]
+            meta = f"{row['container']} sev {sev}" + (f"/{comp}" if comp else "")
+            if diag:
+                print(f"- [{meta}] {diag} | {trecho}")
+            else:
+                print(f"- [{meta}] {trecho}")
+        if len(items) > 3:
+            print(f"- (+{len(items) - 3} outro(s) suspeito(s) não exibidos)")
         print_retired_models(check_retired_models())
         return 0
 
