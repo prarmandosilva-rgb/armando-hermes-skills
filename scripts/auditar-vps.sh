@@ -165,6 +165,12 @@ for s in docker cloudflared tailscaled; do
         log "[FALHA] systemd $s=$st"
     fi
 done
+if [ -z "${XDG_RUNTIME_DIR:-}" ]; then
+    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+fi
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -S "${XDG_RUNTIME_DIR}/bus" ]; then
+    export DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus"
+fi
 for u in orbita-control ds-english hermes-gateway; do
     st=$(systemctl --user is-active "$u" 2>/dev/null || true)
     st="${st:-inactive}"

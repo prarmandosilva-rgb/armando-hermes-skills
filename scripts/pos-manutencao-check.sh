@@ -46,17 +46,49 @@ if [ "$NO_TELEGRAM" -eq 1 ]; then
     exit 1
 fi
 
-# Lê apenas TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID sem source do .env
-if [ -f "$ENV_FILE" ]; then
-    BOT_TOKEN=$(grep -E '^TELEGRAM_BOT_TOKEN=' "$ENV_FILE" | head -n 1 | cut -d= -f2- | tr -d "\"'")
-    CHAT_ID=$(grep -E '^TELEGRAM_CHAT_ID=' "$ENV_FILE" | head -n 1 | cut -d= -f2- | tr -d "\"'")
-    if [ -n "${BOT_TOKEN:-}" ] && [ -n "${CHAT_ID:-}" ]; then
-        if ! curl -sS -m 15 -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${CHAT_ID}" \
-            --data-urlencode "text=${MSG}" > /dev/null 2>>"$LOG_FILE"; then
-            echo "AVISO: falha ao enviar alerta Telegram em $TS" >> "$LOG_FILE"
+HERMES_BIN="/home/armando/.local/bin/hermes"
+TELEGRAM_TARGET="telegram:8730565236"
+ENV_TG_SEND() {
+    local body="$1"
+    if [ -f "$ENV_FILE" ]; then
+        BOT_TOKEN=$(grep -E '^TELEGRAM_BOT_TOKEN=' "$ENV_FILE" | head -n 1 | cut -d= -f2- | tr -d "\"'")
+        CHAT_ID=$(grep -E '^TELEGRAM_CHAT_ID=' "$ENV_FILE" | head -n 1 | cut -d= -f2- | tr -d "\"'")
+        if [ -n "${BOT_TOKEN:-}" ] && [ -n "${CHAT_ID:-}" ]; then
+            if ! curl -sS -m 15 -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+                --data-urlencode "chat_id=${CHAT_ID}" \
+                --data-urlencode "text=${body}" > /dev/null 2>>"$LOG_FILE"; then
+                echo "AVISO: falha ao enviar alerta Telegram em $TS" >> "$LOG_FILE"
+            fi
         fi
     fi
+}
+
+# Primeiro aciona o Hermes para investigar, corrigir o que for seguro e relatar.
+RELATORIO=""
+if [ -x "$HERMES_BIN" ]; then
+    PROMPT="Alerta automático pós-manutenção/reboot na VPS ($TS).
+Diagnostique a causa real antes de relatar:
+$MSG
+
+Procedimento:
+1) Verifique o estado real dos serviços/containers afetados e os logs recentes (e, se for reboot, cheque uptime/last -x reboot).
+2) Tome providências seguras imediatamente se algum serviço systemd --user ou container estiver caído (ex.: systemctl --user restart <serviço>, docker start <container>) e rode novamente bash $SCRIPTS_DIR/auditar-vps.sh --quiet.
+3) Regras rígidas: NÃO use sudo, NÃO exclua dados, NÃO mexa no banco prod nem edite/commite em /home/armando/backend, NÃO altere credenciais. Se o problema exigir ação de risco, apenas relate e peça aprovação ao Armando.
+4) Responda em português, curto e direto para envio no Telegram: o que aconteceu, o que você fez e o status final."
+    if RELATORIO=$(timeout 180 "$HERMES_BIN" -z "$PROMPT" 2>>"$LOG_FILE"); then
+        RELATORIO="$(echo "$RELATORIO" | sed '/^[[:space:]]*$/d')"
+    else
+        echo "AVISO: hermes -z falhou em $TS; usando alerta fallback" >> "$LOG_FILE"
+        RELATORIO=""
+    fi
+fi
+
+if [ -n "$RELATORIO" ]; then
+    if ! "$HERMES_BIN" send -t "$TELEGRAM_TARGET" "$RELATORIO" >> "$LOG_FILE" 2>&1; then
+        ENV_TG_SEND "$RELATORIO"
+    fi
+else
+    ENV_TG_SEND "$MSG"$'\n'"(Obs.: Hermes não respondeu para investigar automaticamente; verifique a VPS.)"
 fi
 
 exit 1
