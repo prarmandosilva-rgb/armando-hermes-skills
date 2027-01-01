@@ -279,9 +279,13 @@ def _haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * r * math.asin(min(1.0, math.sqrt(a)))
 
 
-def _waze_url(lat: float, lon: float) -> str:
-    # spec: https://waze.com/ul?ll={lat}%2C{lon}&navigate=yes
+def _waze_url(lat: float, lon: float, name: str | None = None) -> str:
+    # spec: https://waze.com/ul?q={name}&ll={lat}%2C{lon}&navigate=yes
     ll = f"{lat}%2C{lon}"
+    clean_name = name.strip() if isinstance(name, str) else ""
+    if clean_name and clean_name != "(sem nome)" and _parse_lat_lon(clean_name) is None:
+        q = urllib.parse.quote(clean_name, safe="")
+        return f"https://waze.com/ul?q={q}&ll={ll}&navigate=yes"
     return f"https://waze.com/ul?ll={ll}&navigate=yes"
 
 
@@ -462,7 +466,7 @@ def _extract_poi(item: dict[str, Any], origin_lat: float, origin_lon: float) -> 
         "distancia_m": round(dist, 1),
         "distancia_km": round(dist / 1000.0, 3),
         "google_maps_url": _google_maps_url(latf, lonf),
-        "waze_url": _waze_url(latf, lonf),
+        "waze_url": _waze_url(latf, lonf, name),
     }
     if address:
         out["endereco"] = address
@@ -659,7 +663,7 @@ def tool_distancia_tempo(args: dict[str, Any]) -> dict[str, Any]:
             "distancia_linha_reta_km": round(straight / 1000.0, 3),
         }
         if modo == "driving":
-            item["waze_url"] = _waze_url(lat, lon)
+            item["waze_url"] = _waze_url(lat, lon, dest.get("nome"))
         results.append(item)
 
     return {
