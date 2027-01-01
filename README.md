@@ -35,12 +35,19 @@ bash scripts/verificar-coerencia.sh   # falha se houver cópia editável no perf
 - **caveman** — resposta telegráfica, zero filler, fato técnico intacto. Ligada por padrão nesta frente.
 - **defuddle** — página web em Markdown limpo, sem ruído de layout.
 - **codebase-memory** — grafo do backend: localizar símbolo/impacto antes de ler o arquivo.
+- **ai-cost-latency** — custo e latência de inferência: TTFT/TPOT, cache de prefixo/KV, cascata de modelos, batching, streaming, poda de contexto e saída.
+
+### `ai-engineering/` — construir e avaliar sistemas com LLM (Chip Huyen)
+- **ai-evals** — medir qualidade: golden dataset, métricas exatas vs semânticas, LLM-as-a-judge calibrado, eval em CI, erro por fatia.
+- **ai-rag-context** — retrieval e contexto: chunking, híbrido BM25+vetorial, reranking, query rewriting, citações/grounding, recall@k e faithfulness.
+- **ai-guardrails** — I/O de LLM: separar dado de instrução, injection/jailbreak, PII/segredos, schema validation, retry/fallback, circuit breaker.
 
 ### `comportamento/` — como o agente pensa e age
 - **karpathy-rules** — código simples, diff pequeno, sem abstração prematura.
 - **superpowers** — fluxo disciplinado de debug, TDD e review.
 - **arquivos-de-producao** — uso de arquivos reais de produção em testes.
 - **opencode** — delegação multi-arquivo headless via OpenCode CLI.
+- **biblioteca-de-skills** — repo é a fonte, perfil é montagem por symlink; roteamento por `description`, `SKILLS.lock`, provisionamento de perfil.
 
 ### `alcance/` — ler plataformas e páginas com JS
 - **agent-reach** — mapa read-only de plataformas sociais.
@@ -66,14 +73,14 @@ toda skill instalada em cada turno e o agente decide o que carregar a partir
 disso. Consequências práticas:
 
 1. **Skill fora do perfil é invisível.** O agente não sabe que ela existe e não
-   vai pedir para instalar no meio da tarefa. Por isso 25 das 28 do repo
+   vai pedir para instalar no meio da tarefa. Por isso 45 das 48 do repo
    estão instaladas no perfil `default` (`saude-cotacao` fica no perfil `saude`;
    `obsidian-cli` e `obsidian-headless` ficam de fora por falta de app/binário) —
    as que "ficaram de fora" ficaram de fora duas vezes: do perfil e da minha memória.
 2. **A descrição descreve o MOMENTO, não o assunto.** "Use when the user asks to
    apply a Knap template" aciona. "Knap CLI" não aciona, porque descreve tema.
-3. **Corpo custa só quando é lido.** 90 skills instaladas no perfil `default`
-   custam 90 linhas de descrição por turno; os corpos só entram quando o agente
+3. **Corpo custa só quando é lido.** 113 skills instaladas no perfil `default`
+   custam 113 linhas de descrição por turno; os corpos só entram quando o agente
    chama `skill_view`. Carregar tudo por garantia é o desperdício caro.
 
 Mapa rápido de gatilho:
@@ -92,7 +99,11 @@ Mapa rápido de gatilho:
 | nota/quadro/atributos no vault | `obsidian-cli`, `obsidian-bases`, `json-canvas`, `knap` |
 | ler página web / documentação | `defuddle`, `browser-use`, `agent-reach` |
 | achar função/rota/impacto no backend | `codebase-memory` |
-| resposta longa demais / custo | `caveman` |
+| resposta longa demais / custo | `caveman`, `ai-cost-latency` |
+| avaliar qualidade, montar eval, juiz LLM | `ai-evals` |
+| RAG, chunking, retrieval, citações | `ai-rag-context` |
+| prompt injection, PII, schema de saída de LLM | `ai-guardrails` |
+| editar/instalar/auditar skill, symlink do perfil | `biblioteca-de-skills` |
 | debug, code review, TDD | `systematic-debugging`, `requesting-code-review`, `test-driven-development`, `superpowers` |
 | UI/design, landing, infográfico | `awesome-design-md`, `addy-osmani-skills`, `claude-design` |
 | texto/copy, divulgação | `humanizer`, `marketing-skills` |

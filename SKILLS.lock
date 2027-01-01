@@ -20,9 +20,13 @@ que faz o agente carregar a skill certa sem o professor pedir. Por isso:
   manter 60 skills instaladas custa 60 linhas de descrição por turno, não 60
   corpos. Quem carrega tudo "por garantia" paga caro sem necessidade.
 
+ai-evals	propria	ai-engineering/ai-evals	1.0.0	818702ebf91a	ai-engineering
+ai-guardrails	propria	ai-engineering/ai-guardrails	1.0.0	058d9f9f0d13	ai-engineering
+ai-rag-context	propria	ai-engineering/ai-rag-context	1.0.0	4cfb640a444a	ai-engineering
 agent-reach	upstream	alcance/agent-reach	-	36059a3cfff9	github.com/Panniantong/Agent-Reach
 browser-use	upstream	alcance/browser-use	-	d03bcff77297	hermes builtin / playwright
 arquivos-de-producao	propria	comportamento/arquivos-de-producao	1.0.0	768df6a1336a	labmaker
+biblioteca-de-skills	propria	comportamento/biblioteca-de-skills	1.0.0	c907dc838723	vps
 karpathy-rules	upstream	comportamento/karpathy-rules	-	7aae94a827d8	propria (regras de codigo)
 opencode	propria	comportamento/opencode	1.0.0	713484012103	hermes/opencode
 revisao-independente	propria	comportamento/revisao-independente	1.0.0	06036b08a308	vps
@@ -34,6 +38,7 @@ remotion-create	upstream	creative/remotion-create	4.0.550	f1a0220537d1	remotion-
 remotion-markup	upstream	creative/remotion-markup	4.0.550	026163f532aa	remotion-dev/skills
 remotion-multimedia	upstream	creative/remotion-multimedia	4.0.550	92b876954def	remotion-dev/skills
 remotion-render	upstream	creative/remotion-render	4.0.550	b49eb3c4838f	remotion-dev/skills
+ai-cost-latency	propria	custo/ai-cost-latency	1.0.0	245e8c35be9d	ai-engineering
 caveman	propria	custo/caveman	-	415d43518f2b	labmaker
 codebase-memory	propria	custo/codebase-memory	1.0.0	6fc94af1278a	labmaker
 defuddle	propria	custo/defuddle	-	cda7c127a23a	labmaker
