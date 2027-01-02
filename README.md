@@ -41,6 +41,7 @@ bash scripts/verificar-coerencia.sh   # falha se houver cópia editável no perf
 - **ai-evals** — medir qualidade: golden dataset, métricas exatas vs semânticas, LLM-as-a-judge calibrado, eval em CI, erro por fatia.
 - **ai-rag-context** — retrieval e contexto: chunking, híbrido BM25+vetorial, reranking, query rewriting, citações/grounding, recall@k e faithfulness.
 - **ai-guardrails** — I/O de LLM: separar dado de instrução, injection/jailbreak, PII/segredos, schema validation, retry/fallback, circuit breaker.
+- **ai-monitoring-rollout** — monitoramento e rollout em produção: data/concept drift (incl. troca silenciosa de provedor), shadow deployment, canary e métricas proxy.
 
 ### `comportamento/` — como o agente pensa e age
 - **karpathy-rules** — código simples, diff pequeno, sem abstração prematura.
@@ -73,14 +74,14 @@ toda skill instalada em cada turno e o agente decide o que carregar a partir
 disso. Consequências práticas:
 
 1. **Skill fora do perfil é invisível.** O agente não sabe que ela existe e não
-   vai pedir para instalar no meio da tarefa. Por isso 45 das 48 do repo
+   vai pedir para instalar no meio da tarefa. Por isso 46 das 49 do repo
    estão instaladas no perfil `default` (`saude-cotacao` fica no perfil `saude`;
    `obsidian-cli` e `obsidian-headless` ficam de fora por falta de app/binário) —
    as que "ficaram de fora" ficaram de fora duas vezes: do perfil e da minha memória.
 2. **A descrição descreve o MOMENTO, não o assunto.** "Use when the user asks to
    apply a Knap template" aciona. "Knap CLI" não aciona, porque descreve tema.
-3. **Corpo custa só quando é lido.** 113 skills instaladas no perfil `default`
-   custam 113 linhas de descrição por turno; os corpos só entram quando o agente
+3. **Corpo custa só quando é lido.** 114 skills instaladas no perfil `default`
+   custam 114 linhas de descrição por turno; os corpos só entram quando o agente
    chama `skill_view`. Carregar tudo por garantia é o desperdício caro.
 
 Mapa rápido de gatilho:
@@ -103,6 +104,7 @@ Mapa rápido de gatilho:
 | avaliar qualidade, montar eval, juiz LLM | `ai-evals` |
 | RAG, chunking, retrieval, citações | `ai-rag-context` |
 | prompt injection, PII, schema de saída de LLM | `ai-guardrails` |
+| deploy de modelo/prompt, canário, shadow, drift | `ai-monitoring-rollout` |
 | editar/instalar/auditar skill, symlink do perfil | `biblioteca-de-skills` |
 | debug, code review, TDD | `systematic-debugging`, `requesting-code-review`, `test-driven-development`, `superpowers` |
 | UI/design, landing, infográfico | `awesome-design-md`, `addy-osmani-skills`, `claude-design` |

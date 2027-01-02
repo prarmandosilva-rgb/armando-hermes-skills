@@ -390,3 +390,9 @@ You: [Fix progress indicators]
 - Request clarification
 
 See template at: [code-reviewer.md](code-reviewer.md)
+
+## Referência
+
+- `references/testes-comportamento.md` — testar comportamento observável vs
+  implementação (Khorikov), limites claros para uso de mocks, test doubles e
+  equilíbrio entre integração e unitário.

@@ -1,6 +1,6 @@
 ---
 name: navegacao-waze
-description: "Use ao dar rota ou endereço ao Armando. Entregar link Waze, não Google Maps."
+description: "Use ao dar rota. Entregar link do Waze, não Google Maps."
 version: 1.0.0
 metadata:
   hermes:
@@ -60,8 +60,8 @@ centro. Escale sem o Armando pedir quando a lista voltar vazia ou curta:
    `cafe`, `bakery`.
 3. Termo livre: Overpass direto com `around:NNNN` + `["name"~"pizza",i]` /
    `["cuisine"~"pizza",i]`, `out center tags`, endpoint
-   `https://overpass-api.de/api/interpreter`. Foi o que passou de 2 para 17
-   resultados no caso de Itajaí.
+   `https://overpass-api.de/api/interpreter`. O termo livre costuma multiplicar
+   o resultado por várias vezes quando a categoria não existe na lista fixa.
 
 Roteamento por distância de carro: OSRM
 `https://router.project-osrm.org/route/v1/driving/LON,LAT;LON,LAT?overview=false`
@@ -74,4 +74,5 @@ o ponto e o momento). No Telegram: clipe 📎 → Localização → "Enviar minh
 localização atual" ou "Escolher no mapa". O pino chega ao agente como texto com
 as coordenadas (+ nome/endereço se for venue). Use a coordenada como origem.
 
-Relacionado: [[infra-vps-e-servicos]]
+Não pedir nem depender de GPS automático (`mobile_location`): o pino manual é
+mais privado e suficiente, e a coordenada do pino é tão boa quanto a do GPS.

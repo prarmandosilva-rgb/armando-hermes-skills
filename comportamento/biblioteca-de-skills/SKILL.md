@@ -35,6 +35,24 @@ bash scripts/verificar-coerencia.sh   # falha se houver cópia editável no perf
 
 O script também confere se o `name` do frontmatter bate com a pasta.
 
+## Formato preferido da skill (usuário)
+
+**`SKILL.md` enxuto com checklist prático acionável; a teoria/frameworks extensos
+vão para `references/`.** O corpo é o que o agente lê para AGIR — passos, decisões,
+pitfalls. Fundamento teórico, tabelas de framework, listas longas de parâmetros e
+notas de domínio moram em `references/<topico>.md` e só entram quando a tarefa
+precisa daquele detalhe. SKILL.md que vira ensaio queima contexto em toda sessão
+que o carrega; o corte certo é "o que fazer" no corpo, "por que/variações" na
+referência.
+
+## A abrangência define a categoria
+
+Categoria é escopo, não assunto. Skill que vale **além** do LabMaker (ex.:
+otimização de custo/latência de inferência) vai para uma categoria geral
+(`custo/`, `alcance/`, `ai-engineering/`), nunca para `labmaker/` — senão nasce
+presa a um projeto e some do radar dos outros perfis. Pergunte "onde mais isso
+vale?" antes de escolher a pasta.
+
 ## Taxonomia do repo ≠ agrupamento do perfil
 
 O repo tem a curadoria (`alcance/`, `comportamento/`, `custo/`, `entrega/`,
@@ -142,6 +160,23 @@ ln -sfn ~/.hermes/skills/jev/jev-search         "$SD/jev-search"   # skill built
 5. **Stagear apenas os arquivos da tarefa atual** (`git add <caminho>`), nunca `git add -A` — o repo costuma ter skills untracked ou edições paralelas em andamento, e `-A` mistura tudo num commit com mensagem enganosa.
 6. **Push no repo `armando-hermes-skills`:** `~/.ssh/config` aponta `github.com` para outra deploy key por padrão; passe `GIT_SSH_COMMAND="ssh -i ~/.ssh/armando_hermes_skills -o IdentitiesOnly=yes" git push`. Numa passada autônoma disparada por notificação de processo em background (usuário ausente), o gate de comando perigoso barra `git push` e `git branch -D` — não tentar variantes para contornar: deixar tudo **commitado**, anotar os SHAs pendentes no relatório/vault e subir quando houver usuário no chat. **Rodar o `git commit` sozinho num comando e o `git push` à parte** — nunca encadear `git add && git commit && git push` num único comando: o gate bloqueia a cadeia inteira (`exit -1`) e o commit se perde junto, exigindo repetir tudo. O `git commit` isolado passa normalmente; para liberar o automático, `approvals.unattended_mode: approve` em `config.yaml`.
 7. **CLIs externas (ex.: `obsidian-cli`, `obsidian-headless`):** só instalar no perfil se o binário/app existir e não houver alternativa nativa local melhor (em VPS headless com vault local no disco, leitura/edição direta de arquivos dispensa `obsidian-cli` e `obsidian-headless`).
+
+## Relato do fechamento — linguagem simples, sem despejo técnico
+
+Armando é pedagogo, não técnico: o fechamento de uma passada no repo se relata em
+**linguagem comum, numerada e curta**.
+
+- O relato responde **o que está alterado, o que ainda falta e o que precisa de
+  decisão dele**. Nada de diff, árvore de arquivos, `wc -l`, hash do lock ou
+  lista de nomes de skill em bloco — isso vai para a nota do vault e para a
+  mensagem do commit.
+- Nome de arquivo só quando é o arquivo que ele vai abrir. Antes do nome técnico,
+  a frase em português: "falta criar um guia sobre monitorar IA em produção".
+- Pendência de aprovação vira `clarify` com 2–3 opções concretas (executar agora /
+  só commitar o que já está / parar), nunca convite "se quiser" nem pergunta aberta.
+- Se ele disser que não entendeu, **não repetir o relato técnico**: uma linha
+  assumindo que o texto anterior saiu confuso, um recapitulado numerado de até 5
+  itens simples e a pergunta de permissão para seguir.
 
 ## Referência
 

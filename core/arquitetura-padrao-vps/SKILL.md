@@ -83,3 +83,26 @@ Referência de orquestrador de worktree nesta VPS: `~/armando-hermes-skills/scri
 - **Proteja I/O de arquivos contra symlink/TOCTOU com `os.O_NOFOLLOW`, normalize `\r\n` → `\n` e limpe `.tmp` em `except` antes de `os.replace`** — evita escape da pasta permitida, quebra de frontmatter e temporários órfãos.
 - **Em busca sobre notas via MCP, use correspondência literal case-insensitive (termos em AND) em vez de regex do usuário, e pule arquivos ilegíveis/acima do limite** — elimina ReDoS/erros de regex e impede que um único arquivo ruim derrube a busca.
 - **Isole perfis secundários (ex.: pesquisa) por toolsets + Micro-MCP stdio, sem SSH para o notebook/produção** — tokens de bot vão direto para `.env` (`chmod 600`), nunca no chat (se vazar, rotacionar via `/revoke` e reiniciar o gateway).
+
+## 4. Vigias, crons e alertas (padrão "agente primeiro")
+
+Vigia que dispara alerta cru no Telegram transfere o diagnóstico para o usuário. Nesta VPS o padrão é o agente investigar e corrigir o que for seguro **antes** de falar — o usuário quer ser avisado depois, com o relatório pronto, não com o alarme.
+
+- **O gatilho chama o agente, não o usuário.** No script do gatilho (pós-reboot, pós-manutenção, checagem periódica), rode o agente com `timeout 180 /home/armando/.local/bin/hermes -z "<prompt de diagnóstico/correção>"` e entregue o relatório com `hermes send -t telegram:<chat_id> -s "<assunto>" -f <arquivo>`. `hermes send` reusa as credenciais do gateway sem chamar LLM — é o caminho barato de um script falar no chat. Deixe o `curl` cru ao Telegram apenas como **fallback** para quando o próprio Hermes estiver fora do ar.
+- **O prompt do cron precisa repetir as regras rígidas na íntegra** (nunca `sudo`, nunca excluir dados, nunca tocar banco de produção/credenciais, nunca editar `/home/armando/backend`): o subprocesso do cron não herda `SOUL.md` nem a memória da sessão, então sem isso o agente em background age como se pudesse.
+- **Correção segura antes de escalar.** Autorize no prompt só recuperação reversível e idempotente (`systemctl --user restart <svc>`, `docker start <container>`), mande re-auditar em seguida e exija o desfecho na primeira linha (`ALERTA` vs `RESOLVIDO`). Risco real (sudo, exclusão, prod, credencial/custo) continua pedindo aprovação do Armando.
+- **`systemctl --user` dentro de cron não herda a sessão de login.** Sem `XDG_RUNTIME_DIR`/`DBUS_SESSION_BUS_ADDRESS`, o `systemctl --user` falha e o vigia acusa serviço caído que está no ar (falso alarme). Antes de checar units no script:
+  ```bash
+  export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+  [ -S "$XDG_RUNTIME_DIR/bus" ] && export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+  ```
+- **Valide o script no ambiente do cron, não na sua shell.** Rode `env -i HOME="$HOME" PATH=/usr/bin:/bin bash <script>` e confira saída e `exit code`: script que passa na shell interativa e falha sob cron quase sempre é variável de ambiente herdada (o caso do `XDG_RUNTIME_DIR` acima).
+- **Gancho pós-reboot:** `@reboot sleep 90 && <script>` no crontab dá tempo dos serviços subirem antes da checagem; o script deve ser idempotente e silencioso quando está tudo `OK`.
+- **Antes de alterar um cron existente, faça backup** do `jobs.json`/crontab e valide o JSON depois (`python3 -c 'import json;json.load(open("<path>"))'`): o Hermes lê o arquivo inteiro e uma vírgula a mais derruba todos os jobs.
+- Para provar a **causa** de um reboot antes de virar gatilho, ver `servico-local-systemd` §14.
+
+## Referência
+
+- `references/producao-api-dados.md` — idempotência em webhooks/jobs,
+  resiliência (timeouts, backoff+jitter, circuit breaker), BOLA/IDOR, índices
+  compostos no Postgres, N+1 e migrações seguras.

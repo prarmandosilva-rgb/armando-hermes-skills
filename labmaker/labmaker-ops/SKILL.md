@@ -840,9 +840,25 @@ Pitfalls que quebraram o gate na primeira versão:
   do git é `main`, mas `deploy-v8.1` continua existindo como branch antiga no remoto e
   como tag ativa da imagem Docker (`armando-api:deploy-v8.1`) — trocar tudo sem separar
   referência de git de referência de Docker quebra comandos de runbook e gate.
+- **Goal de `delegate_task` não aceita tag XML literal.** O validador lê `<algo>`
+  no texto do goal/context como marcador de template não expandido e recusa a
+  chamada (`Task 0 goal contains an unexpanded template marker`). Isso morde
+  justamente ao delegar trabalho de guardrail, que descreve blocos delimitados
+  por `<tema>`, `<catalogo_bncc>`, `<contexto>` — escreva o nome da tag sem os
+  caracteres `<>` (entre crases/aspas) ou escape (`&lt;tema&gt;`) antes de
+  despachar.
 - **Filho não pergunta nada.** Contrato vago = execução errada silenciosa;
   proibir `git add/commit/push`, `docker` e edição fora do worktree no próprio
   prompt, e conferir `git log`/`git status` da branch antes de aceitar.
+- **Turno que começa pelo retorno de subagente em background não pode empurrar
+  para o remoto.** O gate de aprovação recusa `git push` a branch default quando
+  não há usuário presente naquele turno, e recusa o comando INTEIRO —
+  `git add && commit && merge && push` numa linha só não executa nada, e o commit
+  local fica sem prova. Faça commit local e merge numa chamada (passa) e o push
+  noutra; se o push cair no bloqueio, não tente por outro caminho: o parecer
+  deve dizer que o merge está local e o push espera o próximo turno do usuário.
+  Para liberar turnos não assistidos: `approvals.unattended_mode: approve` no
+  `config.yaml`.
 - **Edição programática em lote: o conteúdo vai para variável distinta do
   path.** `src = open(path).read()` e `src.replace(a, b)` — um `path.replace(...)`
   aplicado por engano na variável do caminho trunca o arquivo com o próprio nome
@@ -1349,6 +1365,10 @@ Regras e armadilhas:
 - A/B feito em 29/11 (*medido na 1.19.6, antes da migração*) no mesmo teste de Ficha de Frequência: OpenCode +39 linhas / 1 arquivo / passou;
   subagente nativo 44,8 s / 13 chamadas / +54 linhas / passou. Qualidade equivalente; OpenCode vê o
   repositório inteiro (LSP, árvore) e não precisa de prompt com contexto colado.
+
+## Syncthing do vault na VPS
+
+O vault `~/vault-labmaker` sincroniza por Syncthing sobre a tailnet (topologia aprovada: celular ↔ VPS; o celular não é device do notebook). Verifique pelo REST local da VPS, não pelo app do celular: `connections` é dict por deviceID, `/rest/cluster/pending` dá 404 (use `/pending/devices` e `/pending/folders`), e pasta saudável exige `state=idle`, `needItems=0`, `needBytes=0`, `needTotalItems=0`. Endpoints, aceite de device com o serviço parado e configuração durável em `references/syncthing-vault.md`.
 
 ## Briefing diário (cron)
 

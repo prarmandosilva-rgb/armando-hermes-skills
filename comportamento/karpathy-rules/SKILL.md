@@ -192,3 +192,9 @@ These are the patterns I see most often. If you catch yourself doing any of thes
 ---
 
 These guidelines work when they produce fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+## Referência
+
+- `references/design-e-refatoracao.md` — módulos profundos (Ousterhout),
+  informação oculta, critérios seguros para fatiar arquivos grandes sem quebrar
+  contratos e refatoração em passos verdes (Fowler).

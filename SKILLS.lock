@@ -20,18 +20,21 @@ que faz o agente carregar a skill certa sem o professor pedir. Por isso:
   manter 60 skills instaladas custa 60 linhas de descrição por turno, não 60
   corpos. Quem carrega tudo "por garantia" paga caro sem necessidade.
 
-ai-evals	propria	ai-engineering/ai-evals	1.0.0	818702ebf91a	ai-engineering
-ai-guardrails	propria	ai-engineering/ai-guardrails	1.0.0	058d9f9f0d13	ai-engineering
-ai-rag-context	propria	ai-engineering/ai-rag-context	1.0.0	4cfb640a444a	ai-engineering
+ai-evals	propria	ai-engineering/ai-evals	1.0.0	cb1e4f35fe2e	ai-engineering
+ai-guardrails	propria	ai-engineering/ai-guardrails	1.0.0	100064dd3ad6	ai-engineering
+ai-monitoring-rollout	propria	ai-engineering/ai-monitoring-rollout	1.0.0	a5530cb61a95	ai-engineering
+ai-rag-context	propria	ai-engineering/ai-rag-context	1.0.0	afdb87451fdf	ai-engineering
 agent-reach	upstream	alcance/agent-reach	-	36059a3cfff9	github.com/Panniantong/Agent-Reach
 browser-use	upstream	alcance/browser-use	-	d03bcff77297	hermes builtin / playwright
+checkout-assistido	propria	checkout-assistido	1.0.0	59167d4f61fd	labmaker
 arquivos-de-producao	propria	comportamento/arquivos-de-producao	1.0.0	768df6a1336a	labmaker
-biblioteca-de-skills	propria	comportamento/biblioteca-de-skills	1.0.0	c907dc838723	vps
-karpathy-rules	upstream	comportamento/karpathy-rules	-	7aae94a827d8	propria (regras de codigo)
+biblioteca-de-skills	propria	comportamento/biblioteca-de-skills	1.0.0	dab134ecc2bb	vps
+karpathy-rules	upstream	comportamento/karpathy-rules	-	762091e89196	propria (regras de codigo)
+navegacao-waze	propria	comportamento/navegacao-waze	1.0.0	4ef892ab235f	vps
 opencode	propria	comportamento/opencode	1.0.0	713484012103	hermes/opencode
-revisao-independente	propria	comportamento/revisao-independente	1.0.0	06036b08a308	vps
-superpowers	upstream	comportamento/superpowers	-	aa190463a647	obra/superpowers
-arquitetura-padrao-vps	propria	core/arquitetura-padrao-vps	1.0.0	e2ec53db6976	vps
+revisao-independente	propria	comportamento/revisao-independente	1.0.0	2a6b67d9b380	vps
+superpowers	upstream	comportamento/superpowers	-	bc7d49d72c5c	obra/superpowers
+arquitetura-padrao-vps	propria	core/arquitetura-padrao-vps	1.0.0	9a07fdff3f18	vps
 remotion-best-practices	upstream	creative/remotion-best-practices	4.0.550	78467079025c	remotion-dev/skills
 remotion-captions	upstream	creative/remotion-captions	4.0.550	85dba68d98cc	remotion-dev/skills
 remotion-create	upstream	creative/remotion-create	4.0.550	f1a0220537d1	remotion-dev/skills
@@ -58,12 +61,11 @@ obsidian-markdown	upstream	entrega/obsidian-skills/obsidian-markdown	1.0.0	8ca70
 jev-triagem-lote	propria	jev/jev-triagem-lote	1.0.0	4f69a78977d2	vps
 desenho-por-contrato	propria	labmaker/desenho-por-contrato	1.0.0	a210013e5263	labmaker
 labmaker-artefato	propria	labmaker/labmaker-artefato	1.0.0	d193c26162e7	labmaker
-labmaker-ops	propria	labmaker/labmaker-ops	1.1.0	7e8b2f4ef589	labmaker
+labmaker-ops	propria	labmaker/labmaker-ops	1.1.0	77c6e7d2e71d	labmaker
 labmaker-portal-ui	propria	labmaker/labmaker-portal-ui	1.0.0	f69f0eeae79c	labmaker
 labmaker-sd	propria	labmaker/labmaker-sd	1.1.0	c08c2346339f	labmaker
 maker-blueprint	propria	labmaker/maker-blueprint	1.0.0	5f2d0081ae70	labmaker
 prancha-maker	propria	labmaker/prancha-maker	1.0.0	2531045432f3	labmaker
 roteamento-de-modelos	propria	labmaker/roteamento-de-modelos	1.0.0	c2433ba13ba4	labmaker
-vault-labmaker	propria	labmaker/vault-labmaker	1.0.0	2e8b4ea27f0c	labmaker
+vault-labmaker	propria	labmaker/vault-labmaker	1.0.0	9431b0cb469d	labmaker
 saude-cotacao	propria	saude/saude-cotacao	1.0.0	1c08c30952f0	saude
-checkout-assistido	propria	checkout-assistido	1.0.0	056bf6d6abcf	labmaker

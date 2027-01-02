@@ -71,6 +71,47 @@ Detalhes e padrões: `references/frameworks-guardrails.md`.
 - **Guardrail que quebra o caminho feliz** — falsos positivos em entrada legítima
   são bug; medir taxa de bloqueio indevido.
 - **Logar o prompt inteiro** — vaza PII/segredo e cresce custo de armazenamento.
+- **Validação "bloqueante" que não bloqueia** — ao auditar, rastreie o destino da
+  falha até o fim do caminho: se o erro termina num campo de aviso e a saída ainda
+  é gravada/entregue, não há bloqueio, por mais que o rótulo diga "BLOQUEANTE".
+  Audite o efeito (grava? entrega? retorna 4xx?), não o comentário.
+- **Parâmetro de separação de papéis que o chamador ignora** — a função pode
+  aceitar `sistema` e ainda assim o chamador concatenar system+user num só bloco e
+  passar `None`. Existir na assinatura não prova uso: grep todos os chamadores
+  antes de declarar a separação feita.
+- **Erro do provedor ecoado na resposta HTTP** — `detail=f"... {e}"` e log de
+  trecho bruto da saída (`bruto[:300]`) vazam payload/stack ao cliente e PII ao
+  log. Devolva mensagem fixa + id de correlação e logue só categoria/código.
+- **Corpo de erro de validação como objeto aninhado quebra o consumidor.** Quando
+  a validação reprova a saída, devolva `detail` como **string formatada legível**
+  (`"SD reprovada nos validadores: " + "; ".join(avisos)`), não `dict`/lista —
+  consumidores como portal e n8n renderizam `[object Object]` e o operador não vê
+  o motivo. O detalhe estruturado vai para o log; na resposta HTTP, uma linha
+  legível basta.
+- **`min_length`/`max_length` sem `strip()` deixa passar string só de espaços.**
+  Campo de texto obrigatório (título, nome) precisa normalizar antes de medir
+  comprimento (`field_validator(mode="before")` retornando `v.strip()`), senão
+  `"   "` conta como preenchido e o schema aprova um valor vazio de fato.
+- **Endurecer aviso → bloqueio derruba os testes que usavam fixture defeituosa de
+  propósito.** Ao trocar "registra aviso e grava" por "bloqueia e não grava"
+  (4xx sem persistir), os testes legados que alimentavam um plano-fake
+  intencionalmente inválido para exercitar persistência/429 passam a falhar —
+  não é regressão. Fixe-os na flag de fallback (ex.: `SD_BLOQUEAR_INVALIDA=0`)
+  com o motivo no comentário, e garanta cobertura dedicada do caminho bloqueante
+  (4xx e persistência não chamada). O default do bloqueio é **fechado** (corte
+  seco); a flag de ambiente é só escape de emergência. Ao revisar, confirme que
+  um default fechado novo não passou a quebrar testes fora do subconjunto que o
+  autor rodou — rode a suíte inteira, não só os arquivos tocados.
+
+## Auditar um pipeline que já existe
+
+Quando o pedido é auditar (não construir), o trabalho é confirmar o **efeito** de
+cada item do checklist no código real, não a presença do rótulo: percorra
+entrada → montagem do prompt → chamada → parse → validação → persistência/
+entrega, e para cada guardrail pergunte "isto bloqueia de fato, ou só registra?".
+Delegue a varredura a um subagente read-only por área e confirme o veredito no
+diff — o resumo do filho é auto-relato. Sem rodar o teste, declare o que é
+análise estática e o que foi verificado em execução.
 
 ## Referência
 

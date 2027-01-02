@@ -71,3 +71,6 @@ Detalhes e fórmulas: `references/frameworks-rag-contexto.md`.
 - `references/frameworks-rag-contexto.md` — chunking, retrieval híbrido
   BM25+vetorial, reranking, query rewriting/decomposition, montagem e compressão
   de contexto, citações/grounding, avaliação de retrieval vs geração.
+- `references/context-budgeting-fewshot.md` — orçamento de janela por
+  prioridade, seleção dinâmica de few-shot (k-NN/MMR), pipeline Retrieve &
+  Rerank e medição por ablação.

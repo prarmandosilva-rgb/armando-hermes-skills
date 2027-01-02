@@ -50,6 +50,12 @@ O revisor **nunca** edita, apaga ou faz commit/push. Ele devolve apenas:
 
 Ao receber o parecer do revisor:
 1. **Confira achados factuais** (ex.: "arquivo não existe", "linha X faz Y", "serviço parado") direto no disco/terminal antes de repassar — modelos baratos podem gerar falsos positivos.
-2. Repasse os achados verificados com honestidade (separando falsos positivos descartados e sem suavizar falhas reais).
-3. Aguarde aprovação explícita antes de aplicar qualquer correção sugerida.
-4. **Push após retorno assíncrono:** o turno aberto pelo callback de uma delegação em background é tratado como *unattended* e bloqueia `git push` na branch padrão (`main`/`master`). Se já houver aprovação, faça apenas o commit local, **não** contorne o bloqueio e peça um turno direto do usuário para executar o push.
+2. **Falha de suíte não é regressão até ser comparada com o branch base.** Ver N
+   erros na suíte inteira não prova que a sua mudança os causou: rode os mesmos
+   arquivos/casos no branch base (`main`) e confirme que o erro é **idêntico e
+   pré-existente** (ex.: `psycopg2 InsufficientPrivilege: must be owner of table`
+   no banco de teste) antes de reportá-lo como regressão. Só o delta conta; o
+   resto vai no parecer como "pré-existente, verificado no base".
+3. Repasse os achados verificados com honestidade (separando falsos positivos descartados e sem suavizar falhas reais).
+4. Aguarde aprovação explícita antes de aplicar qualquer correção sugerida.
+5. **Push após retorno assíncrono:** o turno aberto pelo callback de uma delegação em background é tratado como *unattended* e bloqueia `git push` na branch padrão (`main`/`master`). Se já houver aprovação, faça apenas o commit local, **não** contorne o bloqueio e peça um turno direto do usuário para executar o push.
